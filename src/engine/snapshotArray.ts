@@ -27,9 +27,15 @@ function view<T>(data: Storage<T>): T[] {
       if (key === 'length') return {...Reflect.getOwnPropertyDescriptor(target, key)!, value: data.length};
       return Reflect.getOwnPropertyDescriptor(target, key);
     },
-    set() {throw new TypeError('Snapshot history is read-only');},
-    defineProperty() {throw new TypeError('Snapshot history is read-only');},
-    deleteProperty() {throw new TypeError('Snapshot history is read-only');},
+    set() {
+      throw new TypeError('Snapshot history is read-only');
+    },
+    defineProperty() {
+      throw new TypeError('Snapshot history is read-only');
+    },
+    deleteProperty() {
+      throw new TypeError('Snapshot history is read-only');
+    },
   });
   storage.set(result, data);
   return result;
@@ -43,10 +49,11 @@ export class SnapshotArrayBuilder<T> {
 
   constructor(private source: T[]) {
     const saved = storage.get(source) as Storage<T> | undefined;
-    this.blocks = saved ? [...saved.blocks] : Array.from(
-      {length: Math.ceil(source.length / BLOCK_SIZE)},
-      (_, index) => source.slice(index * BLOCK_SIZE, (index + 1) * BLOCK_SIZE),
-    );
+    this.blocks = saved
+      ? [...saved.blocks]
+      : Array.from({length: Math.ceil(source.length / BLOCK_SIZE)}, (_, index) =>
+          source.slice(index * BLOCK_SIZE, (index + 1) * BLOCK_SIZE),
+        );
     this.length = source.length;
   }
 

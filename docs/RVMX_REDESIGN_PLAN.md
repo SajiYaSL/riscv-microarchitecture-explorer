@@ -23,26 +23,26 @@
 
 ## 1. Problems Observed (from audit + screenshots)
 
-| # | Problem | Evidence |
-|---|---------|----------|
-| 1 | Text is too small and dense | 8–11px labels, "MICROARCHITECTURE EXPLORER" wraps awkwardly in sidebar brand |
-| 2 | Low contrast small text | Footer 3.97:1, sidebar small print 3.72:1 (needs 4.5:1) |
-| 3 | Wasted space and imbalance | Assembly editor has a large empty area below 6 lines; Experiment Guide card has a big blank gap |
-| 4 | Long vertical scroll | Datapath, inspectors, timeline, memory, performance all stacked in one column |
-| 5 | Disconnected inspection | Clicking an instruction updates a lifecycle panel far away with no focus or scroll |
-| 6 | Controls feel cramped | Run/step/finish buttons ~29px high; on mobile controls wrap into a messy 3-row block |
-| 7 | Icon-only mobile nav | Three unlabeled icons at top; poor discoverability |
-| 8 | No persistence or deep links | Refresh loses the program; views cannot be bookmarked or shared |
-| 9 | Fonts not bundled | DM Sans / JetBrains Mono fall back to system fonts |
-| 10 | CSS duplication and hard-coded colors | Repeated `.panel-header`, `.metrics`, legacy selectors; SVG/charts have their own colors |
-| 11 | Hero uses space but gives no onboarding | "Inside the machine." is nice but there is no "start here" path for beginners |
-| 12 | Charts and diagrams are visual only | No accessible data tables or text equivalents |
+| #   | Problem                                 | Evidence                                                                                        |
+| --- | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 1   | Text is too small and dense             | 8–11px labels, "MICROARCHITECTURE EXPLORER" wraps awkwardly in sidebar brand                    |
+| 2   | Low contrast small text                 | Footer 3.97:1, sidebar small print 3.72:1 (needs 4.5:1)                                         |
+| 3   | Wasted space and imbalance              | Assembly editor has a large empty area below 6 lines; Experiment Guide card has a big blank gap |
+| 4   | Long vertical scroll                    | Datapath, inspectors, timeline, memory, performance all stacked in one column                   |
+| 5   | Disconnected inspection                 | Clicking an instruction updates a lifecycle panel far away with no focus or scroll              |
+| 6   | Controls feel cramped                   | Run/step/finish buttons ~29px high; on mobile controls wrap into a messy 3-row block            |
+| 7   | Icon-only mobile nav                    | Three unlabeled icons at top; poor discoverability                                              |
+| 8   | No persistence or deep links            | Refresh loses the program; views cannot be bookmarked or shared                                 |
+| 9   | Fonts not bundled                       | DM Sans / JetBrains Mono fall back to system fonts                                              |
+| 10  | CSS duplication and hard-coded colors   | Repeated `.panel-header`, `.metrics`, legacy selectors; SVG/charts have their own colors        |
+| 11  | Hero uses space but gives no onboarding | "Inside the machine." is nice but there is no "start here" path for beginners                   |
+| 12  | Charts and diagrams are visual only     | No accessible data tables or text equivalents                                                   |
 
 ---
 
 ## 2. Design Principles
 
-1. **Clarity first.** One primary action per area. Always show what is happening *now* and what to do *next*.
+1. **Clarity first.** One primary action per area. Always show what is happening _now_ and what to do _next_.
 2. **Progressive disclosure.** Guided mode shows explanations and fewer controls; Expert mode shows everything densely.
 3. **Direct manipulation.** Clicking anything (instruction, pipeline stage, ROB entry) focuses the related inspector and highlights the same instruction everywhere.
 4. **Consistency.** One token system, one component per pattern.
@@ -72,39 +72,74 @@ src/styles/
 ```css
 :root {
   /* Surfaces (dark default) */
-  --bg-0:#070c18; --bg-1:#0b1322; --bg-2:#101a2e; --bg-3:#16233a;
-  --border-subtle:#1f2c44; --border:#2a3a56; --border-strong:#3b4f72;
+  --bg-0: #070c18;
+  --bg-1: #0b1322;
+  --bg-2: #101a2e;
+  --bg-3: #16233a;
+  --border-subtle: #1f2c44;
+  --border: #2a3a56;
+  --border-strong: #3b4f72;
 
   /* Text (all >= 4.5:1 on bg-1/bg-2) */
-  --text-1:#eef2fb; --text-2:#b4c0d4; --text-3:#8d9bb2;
+  --text-1: #eef2fb;
+  --text-2: #b4c0d4;
+  --text-3: #8d9bb2;
 
   /* Accent and semantic */
-  --accent:#2dd4bf; --accent-hover:#5eead4; --accent-contrast:#04201c;
-  --info:#60a5fa; --success:#4ade80; --warning:#fbbf24; --danger:#f87171; --special:#c084fc;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-contrast: #04201c;
+  --info: #60a5fa;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --special: #c084fc;
 
   /* Pipeline stage colors (use everywhere: diagram, timeline, charts, legend) */
-  --stage-fetch:#60a5fa; --stage-decode:#818cf8; --stage-rename:#c084fc;
-  --stage-dispatch:#f472b6; --stage-issue:#fbbf24; --stage-exec:#4ade80;
-  --stage-rob:#2dd4bf; --stage-retire:#a3e635; --stage-squash:#f87171;
+  --stage-fetch: #60a5fa;
+  --stage-decode: #818cf8;
+  --stage-rename: #c084fc;
+  --stage-dispatch: #f472b6;
+  --stage-issue: #fbbf24;
+  --stage-exec: #4ade80;
+  --stage-rob: #2dd4bf;
+  --stage-retire: #a3e635;
+  --stage-squash: #f87171;
 
   /* Type */
-  --font-ui:"Inter Variable",system-ui,sans-serif;
-  --font-mono:"JetBrains Mono Variable",ui-monospace,monospace;
-  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:clamp(28px,3vw,40px);
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  --fs-2xl: clamp(28px, 3vw, 40px);
 
   /* Space (4px scale) */
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
 
   /* Shape and depth */
-  --r-sm:6px; --r-md:10px; --r-lg:14px;
-  --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 8px 24px rgba(0,0,0,.35);
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   /* Motion */
-  --ease:cubic-bezier(.2,.8,.2,1); --dur-fast:120ms; --dur:200ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
 
   /* Sizing */
-  --hit-min:40px;           /* min touch target (44px on touch devices) */
-  --sidebar-w:248px;
+  --hit-min: 40px; /* min touch target (44px on touch devices) */
+  --sidebar-w: 248px;
 }
 ```
 
@@ -195,13 +230,13 @@ Key changes:
 
 ### 6.1 Guided / Expert mode (global toggle, saved)
 
-| Feature | Guided (students) | Expert (professionals) |
-|---|---|---|
-| Density | Comfortable spacing, larger text | Compact spacing |
-| Explanations | Lesson card, "What to watch", inline hints | Hidden; hover tooltips only |
-| Terms | Glossary tooltips on ROB, PRF, RAT, IPC, CPI, squash, etc. | Same, but subtler |
-| Panels | Essential tabs (Datapath, Timeline, ROB) | All tabs + split view |
-| Metrics | IPC, retired, stalls, squashed | Plus occupancy, branch accuracy, per-stage stalls, utilization |
+| Feature      | Guided (students)                                          | Expert (professionals)                                         |
+| ------------ | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| Density      | Comfortable spacing, larger text                           | Compact spacing                                                |
+| Explanations | Lesson card, "What to watch", inline hints                 | Hidden; hover tooltips only                                    |
+| Terms        | Glossary tooltips on ROB, PRF, RAT, IPC, CPI, squash, etc. | Same, but subtler                                              |
+| Panels       | Essential tabs (Datapath, Timeline, ROB)                   | All tabs + split view                                          |
+| Metrics      | IPC, retired, stalls, squashed                             | Plus occupancy, branch accuracy, per-stage stalls, utilization |
 
 ### 6.2 First-run experience
 
@@ -232,23 +267,23 @@ Key changes:
 
 Build each as a reusable component with props, variants, and states. Document in a `docs/components.md` or Storybook-lite page `/#/dev/components` (dev only).
 
-| Component | Requirements |
-|---|---|
-| **Button** | Variants: primary, secondary, ghost, danger. Sizes: sm (32), md (40), lg (44). Icon-only buttons require `aria-label` and a tooltip. Loading and disabled states. |
-| **SegmentedControl** | For In-order/Out-of-order and similar. Keyboard arrows, `role="radiogroup"`. |
-| **Tabs** | Accessible tablist, arrow-key navigation, overflow scroll on narrow widths. |
-| **Panel** | Header (title, subtitle, actions), collapsible, consistent padding. Single implementation replaces all duplicates. |
-| **Metric / KPI** | Label (>=12px), value, delta, tooltip definition, optional sparkline. |
-| **Tooltip / Popover** | Hover, focus, and tap; Esc to close; does not trap focus. |
-| **Drawer / BottomSheet / Dialog** | Focus trap, Esc, focus return, scroll lock, `aria-modal`. |
-| **Toast** | Non-blocking, `role="status"`, auto-dismiss with pause on hover. |
-| **CodeEditor** | Line numbers, syntax highlighting, current-PC line highlight, inline error markers with messages, soft wrap toggle, readable 14px mono, auto-height. Keep textarea-based approach if it is simplest, but align overlay and gutter precisely. |
-| **PipelineDiagram** | Stage boxes with larger labels (>=13px), animated token movement (respect reduced motion), stall/flush indicators with legend, click to select, keyboard focusable, tooltip with stage description. |
-| **Timeline** | Gantt-style rows per instruction, colored by stage token, sticky instruction column, zoom, jump-to-cycle, clear paging buttons labelled "Previous instructions / Next instructions" (not arrows only). |
-| **ROB / Rename / Scheduler viewers** | Table style with row highlight sync, status pills, age indicator, `aria-selected` for selected rows. |
-| **Charts** | Token colors, axis labels >=12px, tooltips, legend, "View as table" toggle for accessibility. |
-| **StatusPill** | Consistent set: running, paused, finished, error, with icon plus text (not color alone). |
-| **EmptyState / ErrorState / Skeleton** | Friendly copy plus a next action. |
+| Component                              | Requirements                                                                                                                                                                                                                                 |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Button**                             | Variants: primary, secondary, ghost, danger. Sizes: sm (32), md (40), lg (44). Icon-only buttons require `aria-label` and a tooltip. Loading and disabled states.                                                                            |
+| **SegmentedControl**                   | For In-order/Out-of-order and similar. Keyboard arrows, `role="radiogroup"`.                                                                                                                                                                 |
+| **Tabs**                               | Accessible tablist, arrow-key navigation, overflow scroll on narrow widths.                                                                                                                                                                  |
+| **Panel**                              | Header (title, subtitle, actions), collapsible, consistent padding. Single implementation replaces all duplicates.                                                                                                                           |
+| **Metric / KPI**                       | Label (>=12px), value, delta, tooltip definition, optional sparkline.                                                                                                                                                                        |
+| **Tooltip / Popover**                  | Hover, focus, and tap; Esc to close; does not trap focus.                                                                                                                                                                                    |
+| **Drawer / BottomSheet / Dialog**      | Focus trap, Esc, focus return, scroll lock, `aria-modal`.                                                                                                                                                                                    |
+| **Toast**                              | Non-blocking, `role="status"`, auto-dismiss with pause on hover.                                                                                                                                                                             |
+| **CodeEditor**                         | Line numbers, syntax highlighting, current-PC line highlight, inline error markers with messages, soft wrap toggle, readable 14px mono, auto-height. Keep textarea-based approach if it is simplest, but align overlay and gutter precisely. |
+| **PipelineDiagram**                    | Stage boxes with larger labels (>=13px), animated token movement (respect reduced motion), stall/flush indicators with legend, click to select, keyboard focusable, tooltip with stage description.                                          |
+| **Timeline**                           | Gantt-style rows per instruction, colored by stage token, sticky instruction column, zoom, jump-to-cycle, clear paging buttons labelled "Previous instructions / Next instructions" (not arrows only).                                       |
+| **ROB / Rename / Scheduler viewers**   | Table style with row highlight sync, status pills, age indicator, `aria-selected` for selected rows.                                                                                                                                         |
+| **Charts**                             | Token colors, axis labels >=12px, tooltips, legend, "View as table" toggle for accessibility.                                                                                                                                                |
+| **StatusPill**                         | Consistent set: running, paused, finished, error, with icon plus text (not color alone).                                                                                                                                                     |
+| **EmptyState / ErrorState / Skeleton** | Friendly copy plus a next action.                                                                                                                                                                                                            |
 
 ---
 
@@ -266,17 +301,17 @@ Build each as a reusable component with props, variants, and states. Document in
 
 ## 9. Phase 7: Accessibility (maps to audit findings)
 
-| Audit finding | Task |
-|---|---|
-| Footer 3.97:1, sidebar small print 3.72:1 | Use `--text-2`/`--text-3` tokens that pass 4.5:1; verify with axe |
-| Buttons ~29px, timeline arrows 26–29px | Min hit area 40px desktop, 44px touch |
-| Ambiguous `↑`/`↓` timeline names | Rename to "Previous instructions" / "Next instructions" with visible text or tooltip |
-| Terse phase button labels | Full `aria-label`s, e.g. "Show Rename stage" |
-| Charts lack data tables | "View as table" toggle plus `aria-describedby` summary text |
-| Register selection lacks announced state | `aria-pressed` or `aria-selected` plus visible selected style |
-| No nav landmark, no skip link | `<nav aria-label="Primary">`, `<main id="main">`, "Skip to content" link, `<header>`, `<footer>` landmarks |
-| Playback with hidden controls | Pause on route change or keep mini player |
-| Live updates | `aria-live="polite"` cycle summary region (throttled so stepping does not spam) |
+| Audit finding                             | Task                                                                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Footer 3.97:1, sidebar small print 3.72:1 | Use `--text-2`/`--text-3` tokens that pass 4.5:1; verify with axe                                          |
+| Buttons ~29px, timeline arrows 26–29px    | Min hit area 40px desktop, 44px touch                                                                      |
+| Ambiguous `↑`/`↓` timeline names          | Rename to "Previous instructions" / "Next instructions" with visible text or tooltip                       |
+| Terse phase button labels                 | Full `aria-label`s, e.g. "Show Rename stage"                                                               |
+| Charts lack data tables                   | "View as table" toggle plus `aria-describedby` summary text                                                |
+| Register selection lacks announced state  | `aria-pressed` or `aria-selected` plus visible selected style                                              |
+| No nav landmark, no skip link             | `<nav aria-label="Primary">`, `<main id="main">`, "Skip to content" link, `<header>`, `<footer>` landmarks |
+| Playback with hidden controls             | Pause on route change or keep mini player                                                                  |
+| Live updates                              | `aria-live="polite"` cycle summary region (throttled so stepping does not spam)                            |
 
 Additional requirements:
 
@@ -313,17 +348,17 @@ Additional requirements:
 
 ## 12. Suggested Order and Size
 
-| Phase | Work | Effort |
-|---|---|---|
-| 1 | Tokens, fonts, CSS split, cleanup | Small |
-| 2 | Routing, state split, persistence, share links | Medium |
-| 3 | New layout (desktop/tablet/mobile) | Large |
-| 4 | Guided/Expert, onboarding, learning center, pro features | Large |
-| 5 | Component library | Medium (done alongside 3) |
-| 6 | Polish and motion | Small |
-| 7 | Accessibility pass | Medium |
-| 8 | Performance and tests | Medium |
-| 9 | Docs and release | Small |
+| Phase | Work                                                     | Effort                    |
+| ----- | -------------------------------------------------------- | ------------------------- |
+| 1     | Tokens, fonts, CSS split, cleanup                        | Small                     |
+| 2     | Routing, state split, persistence, share links           | Medium                    |
+| 3     | New layout (desktop/tablet/mobile)                       | Large                     |
+| 4     | Guided/Expert, onboarding, learning center, pro features | Large                     |
+| 5     | Component library                                        | Medium (done alongside 3) |
+| 6     | Polish and motion                                        | Small                     |
+| 7     | Accessibility pass                                       | Medium                    |
+| 8     | Performance and tests                                    | Medium                    |
+| 9     | Docs and release                                         | Small                     |
 
 If time is limited, ship in this **priority order**: Phase 1 → 2 → 3 → 7 → 4 (Guided/Expert + onboarding) → remainder.
 

@@ -4,21 +4,58 @@ import {lifecycles} from '../explorer/lifecycles';
 import {utilization} from '../performance/metrics';
 
 export function runSummary(sim: Simulation) {
-  const last = sim.oooSnapshots?.at(-1), busy = utilization(sim, sim.totalCycles);
-  return {architecture: sim.mode, cycles: sim.totalCycles, retired: sim.retired, ipc: sim.ipc, cpi: sim.cpi, stalls: sim.stalls,
+  const last = sim.oooSnapshots?.at(-1),
+    busy = utilization(sim, sim.totalCycles);
+  return {
+    architecture: sim.mode,
+    cycles: sim.totalCycles,
+    retired: sim.retired,
+    ipc: sim.ipc,
+    cpi: sim.cpi,
+    stalls: sim.stalls,
     squashed: last?.squashed ?? sim.snapshots?.at(-1)?.squashed ?? 0,
-    branchesResolved: last?.resolvedBranches ?? null, mispredictions: last?.mispredictions ?? null,
+    branchesResolved: last?.resolvedBranches ?? null,
+    mispredictions: last?.mispredictions ?? null,
     predictionAccuracy: last?.resolvedBranches ? 1 - last.mispredictions / last.resolvedBranches : null,
     recoveryClocks: last?.recoveryCycles ?? null,
-    peakROB: sim.oooSnapshots ? sim.oooSnapshots.reduce((peak, snapshot) => Math.max(peak, snapshot.rob.length), 0) : null,
-    peakIssueQueue: sim.oooSnapshots ? sim.oooSnapshots.reduce((peak, snapshot) => Math.max(peak, snapshot.rob.filter(entry => entry.status === 'waiting').length), 0) : null,
-    aluBusyClocks: busy.ALU, multiplyBusyClocks: busy.MUL, memoryBusyClocks: busy.MEM, branchBusyClocks: busy.BR,
-    truncated: sim.truncated, fault: sim.fault ?? null};
+    peakROB: sim.oooSnapshots
+      ? sim.oooSnapshots.reduce((peak, snapshot) => Math.max(peak, snapshot.rob.length), 0)
+      : null,
+    peakIssueQueue: sim.oooSnapshots
+      ? sim.oooSnapshots.reduce(
+          (peak, snapshot) => Math.max(peak, snapshot.rob.filter(entry => entry.status === 'waiting').length),
+          0,
+        )
+      : null,
+    aluBusyClocks: busy.ALU,
+    multiplyBusyClocks: busy.MUL,
+    memoryBusyClocks: busy.MEM,
+    branchBusyClocks: busy.BR,
+    truncated: sim.truncated,
+    fault: sim.fault ?? null,
+  };
 }
 export function traceRows(sim: Simulation) {
   return lifecycles(sim).map(life => {
-    const clock = (phase: string) => {const entry = Object.entries(life.history).find(([, value]) => value === phase); return entry ? Number(entry[0]) : null;};
-    return {id: life.id + 1, pc: life.ins.pc, instruction: life.ins.text, fetch: clock('Fetch'), decode: clock('Decode'), rename: clock('Rename'), dispatch: clock('Dispatch'), issue: clock('Issue'), execute: clock('Execute'), writeback: clock('Writeback'), retire: life.retired ?? null, squash: life.squashed ?? null, fault: life.faulted ?? null};
+    const clock = (phase: string) => {
+      const entry = Object.entries(life.history).find(([, value]) => value === phase);
+      return entry ? Number(entry[0]) : null;
+    };
+    return {
+      id: life.id + 1,
+      pc: life.ins.pc,
+      instruction: life.ins.text,
+      fetch: clock('Fetch'),
+      decode: clock('Decode'),
+      rename: clock('Rename'),
+      dispatch: clock('Dispatch'),
+      issue: clock('Issue'),
+      execute: clock('Execute'),
+      writeback: clock('Writeback'),
+      retire: life.retired ?? null,
+      squash: life.squashed ?? null,
+      fault: life.faulted ?? null,
+    };
   });
 }
 export function toCSV(rows: Record<string, unknown>[]): string {
@@ -33,11 +70,29 @@ export function toCSV(rows: Record<string, unknown>[]): string {
 }
 export function downloadFile(name: string, content: string | Blob, type = 'application/json') {
   const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], {type}));
-  const link = document.createElement('a'); link.href = url; link.download = name; link.click();
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function exportRun(source: string, config: CPUConfig, sim: Simulation) {
-  downloadFile(`rvmx-${sim.mode}-run.json`, JSON.stringify({version: 2, source, config, metrics: runSummary(sim), registers: sim.registers, memory: [...sim.memory.entries()], trace: traceRows(sim)}, null, 2));
+  downloadFile(
+    `rvmx-${sim.mode}-run.json`,
+    JSON.stringify(
+      {
+        version: 2,
+        source,
+        config,
+        metrics: runSummary(sim),
+        registers: sim.registers,
+        memory: [...sim.memory.entries()],
+        trace: traceRows(sim),
+      },
+      null,
+      2,
+    ),
+  );
 }
 export async function copyText(text: string) {
   if (!navigator.clipboard) throw Error('Select the text and copy it with your keyboard.');
@@ -48,30 +103,63 @@ export function summaryText(sim: Simulation) {
 }
 export async function exportSVGImage(svg: SVGSVGElement, name: string, format: 'svg' | 'png') {
   const clone = svg.cloneNode(true) as SVGSVGElement;
-  const originals = [svg, ...svg.querySelectorAll('*')]; const copies = [clone, ...clone.querySelectorAll('*')];
+  const originals = [svg, ...svg.querySelectorAll('*')];
+  const copies = [clone, ...clone.querySelectorAll('*')];
   originals.forEach((original, index) => {
-    const style = getComputedStyle(original); const copy = copies[index] as SVGElement;
-    for (const property of ['fill', 'stroke', 'stroke-width', 'font-size', 'font-family', 'font-weight', 'opacity', 'text-anchor']) {
-      const value = style.getPropertyValue(property); copy.style.setProperty(property, value);
+    const style = getComputedStyle(original);
+    const copy = copies[index] as SVGElement;
+    for (const property of [
+      'fill',
+      'stroke',
+      'stroke-width',
+      'font-size',
+      'font-family',
+      'font-weight',
+      'opacity',
+      'text-anchor',
+    ]) {
+      const value = style.getPropertyValue(property);
+      copy.style.setProperty(property, value);
       if (copy.hasAttribute(property)) copy.setAttribute(property, value);
     }
-    copy.removeAttribute('tabindex'); copy.removeAttribute('role');
+    copy.removeAttribute('tabindex');
+    copy.removeAttribute('role');
   });
   const width = svg.viewBox.baseVal.width || svg.width.baseVal.value || svg.clientWidth;
   const height = svg.viewBox.baseVal.height || svg.height.baseVal.value || svg.clientHeight;
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', String(width)); clone.setAttribute('height', String(height));
-  clone.style.minWidth = '0'; clone.style.width = `${width}px`; clone.style.height = `${height}px`;
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', String(width));
+  clone.setAttribute('height', String(height));
+  clone.style.minWidth = '0';
+  clone.style.width = `${width}px`;
+  clone.style.height = `${height}px`;
   const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  background.setAttribute('width', '100%'); background.setAttribute('height', '100%'); background.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--bg-1').trim()); clone.prepend(background);
+  background.setAttribute('width', '100%');
+  background.setAttribute('height', '100%');
+  background.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--bg-1').trim());
+  clone.prepend(background);
   const blob = new Blob([new XMLSerializer().serializeToString(clone)], {type: 'image/svg+xml;charset=utf-8'});
-  if (format === 'svg') {downloadFile(`${name}.svg`, blob); return;}
+  if (format === 'svg') {
+    downloadFile(`${name}.svg`, blob);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   try {
-    const image = new Image(); image.src = url; await image.decode();
-    const canvas = document.createElement('canvas'); canvas.width = width * 2; canvas.height = height * 2;
-    const context = canvas.getContext('2d'); if (!context) throw Error('Image export is unavailable in this browser.');
-    context.scale(2, 2); context.drawImage(image, 0, 0, width, height);
-    const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(Error('Image export failed.')), 'image/png'));
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+    const context = canvas.getContext('2d');
+    if (!context) throw Error('Image export is unavailable in this browser.');
+    context.scale(2, 2);
+    context.drawImage(image, 0, 0, width, height);
+    const png = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(result => (result ? resolve(result) : reject(Error('Image export failed.'))), 'image/png'),
+    );
     downloadFile(`${name}.png`, png);
-  } finally {URL.revokeObjectURL(url);}
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

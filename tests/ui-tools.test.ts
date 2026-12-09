@@ -10,22 +10,30 @@ import {EXAMPLES} from '../src/engine/programs';
 
 describe('professional tools', () => {
   it('matches every query word across command names and categories', () => {
-    const commands = [{id: 'x', label: 'Load Branch Prediction', section: 'Examples', run: () => {}}, {id: 'y', label: 'Use dark theme', section: 'Appearance', run: () => {}}];
+    const commands = [
+      {id: 'x', label: 'Load Branch Prediction', section: 'Examples', run: () => {}},
+      {id: 'y', label: 'Use dark theme', section: 'Appearance', run: () => {}},
+    ];
     expect(filterCommands(commands, 'branch example').map(c => c.id)).toEqual(['x']);
     expect(filterCommands(commands, 'branch theme')).toEqual([]);
     expect(filterCommands(commands, '').length).toBe(2);
   });
   it('resolves supported shortcuts without treating arbitrary typing as an action', () => {
-    expect(shortcutAction('R')).toBe('reset'); expect(shortcutAction('ArrowRight')).toBe('next');
-    expect(shortcutAction(' ')).toBe('play'); expect(shortcutAction('a')).toBeNull();
+    expect(shortcutAction('R')).toBe('reset');
+    expect(shortcutAction('ArrowRight')).toBe('next');
+    expect(shortcutAction(' ')).toBe('play');
+    expect(shortcutAction('a')).toBeNull();
     expect(shortcutAction('constructor')).toBeNull();
   });
   it('escapes quotes, newlines, and spreadsheet formulas in CSV exports', () => {
     const csv = toCSV([{instruction: 'ADD "x1",x2,x3', note: '=HYPERLINK("x")', value: -7}]);
-    expect(csv).toContain('"ADD ""x1"",x2,x3"'); expect(csv).toContain("'=HYPERLINK"); expect(csv).toContain('"-7"');
+    expect(csv).toContain('"ADD ""x1"",x2,x3"');
+    expect(csv).toContain("'=HYPERLINK");
+    expect(csv).toContain('"-7"');
   });
   it('exports wrong-path instructions as well as retired trace rows', () => {
-    const sim = simulate(assemble(EXAMPLES['Branch & Flush']), 'ooo'); const rows = traceRows(sim);
+    const sim = simulate(assemble(EXAMPLES['Branch & Flush']), 'ooo');
+    const rows = traceRows(sim);
     expect(rows.some(row => row.squash !== null)).toBe(true);
     expect(rows.filter(row => row.retire !== null).length).toBe(sim.retired);
     expect(runSummary(sim).cycles).toBe(sim.totalCycles);

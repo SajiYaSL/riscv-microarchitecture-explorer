@@ -32,7 +32,8 @@ work retires first, younger work is discarded, and architectural PC identifies
 the faulting instruction. The UI preserves the final state and displays the
 fault. There are no trap CSRs or trap handlers.
 
-Run limits are 2,000 clocks or 160 retirements. Reaching a limit is truncation,
-not successful termination. UI timeline cells derive from actual snapshots,
+Run limits are 100,000 clocks or 10,000 retirements; programs are capped at
+1,024 static instructions. Reaching a limit is truncation, not successful
+termination. UI timeline cells derive from actual snapshots,
 including held frontend stages and squashed dynamic instructions. The engine
 never calls the interpreter to obtain execution values or branch outcomes.

@@ -9,7 +9,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 2,
   timeout: 60000,
-  expect: {timeout: 10000, toHaveScreenshot: {maxDiffPixelRatio: .015}},
+  expect: {timeout: 10000, toHaveScreenshot: {maxDiffPixelRatio: 0.015}},
   reporter: [['list'], ['html', {open: 'never'}]],
   outputDir: 'test-results',
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
@@ -20,9 +20,16 @@ export default defineConfig({
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    launchOptions: {executablePath, args: ['--no-sandbox']},
   },
-  projects: [{name: 'chromium', use: {browserName: 'chromium'}}],
+  projects: [
+    {
+      name: 'chromium',
+      use: {browserName: 'chromium', launchOptions: {executablePath, args: ['--no-sandbox']}},
+    },
+    // Visual baselines are Chromium-only; workflow/a11y tests also run cross-browser.
+    {name: 'firefox', testIgnore: /visuals\.spec\.ts/, use: {browserName: 'firefox'}},
+    {name: 'webkit', testIgnore: /visuals\.spec\.ts/, use: {browserName: 'webkit'}},
+  ],
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 5176 --strictPort',
     url: 'http://127.0.0.1:5176',

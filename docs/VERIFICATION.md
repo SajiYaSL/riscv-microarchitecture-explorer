@@ -3,19 +3,22 @@
 ## Commands
 
 ```bash
+npm run lint
+npm run format:check
+npm run check:ui
 npm test
 npm run build
-npx playwright install chromium
-npm run test:browser
-npm run check:ui
 npm run check:bundle   # after the production build
+npx playwright install chromium firefox webkit
+npm run test:browser
 ```
 
 The regular unit suite does not require a browser, network or backend. The
 production build includes strict TypeScript compilation. Playwright starts a
 local Vite server on port 5176 and uses isolated browser contexts. Matching
-Chromium is used for CI and visual baselines; a custom `CHROME_BIN` is also supported
-for workflow/accessibility checks.
+Workflow and accessibility checks run on Chromium, Firefox, and WebKit;
+visual baselines are Chromium-only. A custom `CHROME_BIN` is supported for
+Chromium workflow/accessibility checks.
 The runner stops its server and does not use a personal profile or credentials.
 
 ## Independent differential execution
@@ -74,11 +77,12 @@ screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **91 passed**, seven files, including the original 79 engine tests.
+- `npm test`: **98 passed**, nine files, including the original engine tests.
 - `npm run build`: successful strict TypeScript and static Vite build.
 - Charts are dynamically split from the initial application bundle.
-- `npm run test:browser`: **38 passed**, including all eleven examples, UI
-  workflows, accessibility scans, and visual baselines.
+- `npm run test:browser`: **43 Chromium tests passed**, including all eleven
+  examples, UI workflows, accessibility scans, and visual baselines; the
+  34-test workflow/accessibility subset also passed on Firefox and WebKit.
 - `npm run check:ui` and `npm run check:bundle`: successful.
 - Local desktop production Lighthouse: **100 / 100 / 100** for Performance,
   Accessibility, and Best Practices; see [quality report](QUALITY_REPORT.md).

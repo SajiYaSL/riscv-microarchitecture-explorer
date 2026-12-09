@@ -36,11 +36,11 @@ App entry points are `src/main.tsx` and `src/App.tsx`; global styling lives in `
 
 All three views use `/`, selected through React state in [App.tsx](../src/App.tsx).
 
-| View | Main components |
-| --- | --- |
-| CPU Explorer | `AssemblyEditor`, `Configuration`, `InorderDiagram` or `OooDiagram`, `RobViewer`, `SchedulingViewer`, `RenameViewer`, `MemoryQueue`, `Timeline`, `Performance`, register/memory inspectors |
-| Performance Lab | Shared execution controls and `Configuration`; verification banner; comparison metrics; two `Timeline` instances; `Performance` charts |
-| Learning Center | Inline concept cards; `Panel` containing supported assembly reference |
+| View            | Main components                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CPU Explorer    | `AssemblyEditor`, `Configuration`, `InorderDiagram` or `OooDiagram`, `RobViewer`, `SchedulingViewer`, `RenameViewer`, `MemoryQueue`, `Timeline`, `Performance`, register/memory inspectors |
+| Performance Lab | Shared execution controls and `Configuration`; verification banner; comparison metrics; two `Timeline` instances; `Performance` charts                                                     |
+| Learning Center | Inline concept cards; `Panel` containing supported assembly reference                                                                                                                      |
 
 Shared primitives are `Panel` and `Metric`. Sidebar, header, controls, and footer are largely inline in `App.tsx`.
 

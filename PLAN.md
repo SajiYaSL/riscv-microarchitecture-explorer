@@ -1,0 +1,191 @@
+# RVMX improvement plan
+
+Working plan for the UI/UX and engineering improvements identified during the
+2026-12 audit. Keep this file updated as milestones land. Do one milestone at a
+time, verify it, then pause for confirmation before starting the next.
+
+## Goals
+
+- Make the teaching value easier to reach: deep links, editor help, and
+  "why did this happen" explanations.
+- Reduce startup and typing cost as programs grow toward the current limits.
+- Keep the project easy to maintain: smaller components, lint/format checks, and
+  docs that match the code.
+- Preserve the existing strengths: independent engines, interpreter
+  verification, read-only snapshots, token-based styling, accessibility.
+
+## Non-goals
+
+- Do not make the CPUs consume interpreter results or traces.
+- Do not mutate snapshots or replace the copy-on-write history model.
+- Do not add a backend, accounts, or paid services.
+- Do not hard-code colors outside `tokens.css`/`themes.css`.
+- Do not weaken the browser/a11y gates to make a change pass.
+
+## Guardrails and baseline checks
+
+Run in this order after each milestone (matches CI):
+
+```bash
+npm run check:ui
+npm test
+npm run build
+npm run check:bundle
+npx playwright install chromium firefox webkit   # once per machine
+npm run test:browser
+```
+
+Unit single file: `npx vitest run tests/<name>.test.ts`.
+Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
+
+## Phase 0 - Foundations (low risk, do first)
+
+### M0.1 Fix documentation drift
+
+- [x] Align `docs/IN_ORDER_CPU.md`, `docs/ARCHITECTURE.md`, and
+      `docs/OUT_OF_ORDER_CPU.md` with `src/engine/limits.ts`
+      (1,024 static / 10,000 retired / 100,000 cycles).
+- [x] Re-check test/README counts after any test changes.
+- Verify: prose numbers match `SIMULATION_LIMITS`; no stale 160/2,000 claims.
+
+### M0.2 Add lint and formatting
+
+- [x] Add ESLint (TypeScript + React hooks) and Prettier config.
+- [x] Add `lint` and `format:check` scripts; wire into CI before `test`.
+- [x] Format the tree in one isolated change; do not combine with behavior.
+- Verify: `npm run lint`, `npm run format:check`, then the full gate.
+
+### M0.3 Browser coverage
+
+- [x] Add Firefox and WebKit smoke projects to `playwright.config.ts` for
+      workflow/accessibility, not visual baselines.
+- [x] Keep visual snapshots Chromium-only.
+- Verify: `npm run test:browser` passes on all configured projects.
+
+## Phase 1 - Simulation scale and shareable state
+
+### M1.1 Lazy simulation and debounced validation
+
+- [ ] In `src/state/SimulationContext.tsx`, simulate only on `explorer` and
+      `performance` routes; avoid simulating while on `/learn`.
+- [ ] Compute verification and `lifecycles()` only when the consuming view needs
+      them (or memoize behind the active route/tab).
+- [ ] Debounce draft `assemble()` validation (e.g. 150-250 ms) without delaying
+      the explicit "Assemble / load" action.
+- [ ] Measure load and typing latency on a 1,024-instruction program before and
+      after; record numbers in `docs/QUALITY_REPORT.md`.
+- Verify: unit tests unchanged, browser suite passes, measured improvement.
+
+### M1.2 Deep links for workspace state
+
+- [ ] Encode `cycle`, visualization `tab`, and selected instruction in the hash
+      (e.g. `#/explorer?cycle=42&tab=timeline&ins=7`).
+- [ ] Restore them on load and on `hashchange`; keep invalid values clamped.
+- [ ] Keep plain `#/explorer` behavior unchanged.
+- [ ] Add unit coverage for parse/serialize and browser coverage for reload.
+- Verify: reload and pasted links restore the same snapshot/view.
+
+### M1.3 Share a specific snapshot
+
+- [ ] Extend the share schema with optional cycle/instruction/tab. Bump the
+      version prefix in `src/state/share.ts`; keep decoding old `2z`/`2r` links.
+- [ ] Enforce the existing byte/length bounds for the new payload.
+- Verify: old and new links both load; oversized payloads still fail safely.
+
+## Phase 2 - Assembly authoring UX
+
+### M2.1 ABI register names and pseudo-instructions
+
+- [ ] Accept ABI aliases (`zero`, `ra`, `sp`, `a0`-`a7`, `t0`-`t6`,
+      `s0`-`s11`) in `src/engine/assembler.ts`.
+- [ ] Expand a small pseudo set (`li`, `mv`, `j`, `ret`, `nop`) to existing ops
+      before execution; keep dynamic instruction text stable for tests/UI.
+- [ ] Preserve the 1,024 static-instruction limit and error messages.
+- [ ] Update `docs/ARCHITECTURE.md`, `docs/IN_ORDER_CPU.md`,
+      `docs/OUT_OF_ORDER_CPU.md`, and the assembly reference content.
+- Verify: assembler tests for aliases/pseudos; both engines still verify against
+  the interpreter.
+
+### M2.2 Editor intelligence
+
+- [ ] Add completion for mnemonics, registers/aliases, and labels.
+- [ ] Add hover help backed by the glossary/reference.
+- [ ] Make label references jump to their definition; report errors with line
+      and column.
+- [ ] Prefer CodeMirror 6 if the bundle impact is acceptable; otherwise build a
+      small completion layer over the existing textarea. Re-check the 110 KB budget.
+- Verify: keyboard-only completion works; no color literals; bundle gate passes.
+
+## Phase 3 - Teaching and analysis
+
+### M3.1 Explain stalls on the timeline
+
+- [ ] Clicking a stall/squash/fault cell opens a plain-language reason plus the
+      producer/consumer instructions involved.
+- [ ] Highlight the dependency chain in the datapath or lifecycle row.
+- [ ] Keep the existing text alternative and keyboard behavior.
+- Verify: directed examples for load-use, MUL occupancy, and misprediction.
+
+### M3.2 "Where the cycles went" in Performance Lab
+
+- [ ] Add a cycle breakdown (fill/drain, interlock, recovery, unit occupancy) per
+      architecture.
+- [ ] Add per-instruction latency contribution for the selected run.
+- [ ] Extend pinned-run comparison with the same breakdown.
+- Verify: numbers derive from snapshots only; docs in
+  `docs/PERFORMANCE_METRICS.md` updated.
+
+### M3.3 Lighter charts
+
+- [ ] Replace Recharts with small token-based SVG charts for occupancy and unit
+      utilization.
+- [ ] Keep chart data tables, SVG/PNG export, and keyboard access.
+- [ ] Remove the Recharts dynamic chunk if fully replaced.
+- Verify: `check:bundle` shows the expected reduction; visual tests updated only
+  after review.
+
+## Phase 4 - Layout and information architecture
+
+### M4.1 Mobile reachability
+
+- [ ] Put the datapath/timeline immediately after the editor on small screens.
+- [ ] Collapse the KPI strip behind a "Metrics" disclosure.
+- [ ] Make visualization tabs sticky and use `scroll-padding-bottom` so the
+      fixed playback bar and nav never cover content.
+- Verify: layouts at 320, 390, 760 px; no overflow; axe pass.
+
+### M4.2 Replace Guided/Expert with progressive disclosure
+
+- [ ] Keep all tabs and controls available; toggle explanations and advanced
+      rows instead of hiding features.
+- [ ] Migrate saved preference (`rvmx-settings-v2`) without breaking validation.
+- Verify: no route loses a tab; onboarding and shortcuts still work.
+
+## Phase 5 - Longer-term expansion
+
+- [ ] ISA growth in stages: `JALR`, shifts, `SLT`, `LUI`/`AUIPC`, byte/half
+      accesses, then a minimal trap/CSR story. Update model docs each time.
+- [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
+- [ ] Add an explicit "export all my work" safety action.
+- [ ] Evaluate offline/PWA and opt-in, privacy-respecting telemetry separately.
+- [ ] Add an independent screen-reader validation pass (NVDA or VoiceOver) and
+      record scope/results in `docs/QUALITY_REPORT.md`.
+
+## Recommended order
+
+1. Phase 0 (all) - low risk, unblocks safe edits.
+2. M1.2/M1.3 deep links - highest teaching return.
+3. M1.1 lazy simulation - highest engineering return.
+4. Phase 2 editor/assembler UX.
+5. Phase 3 teaching/analysis.
+6. Phase 4 layout/IA.
+7. Phase 5 as capacity allows.
+
+## Status log
+
+| Date       | Milestone             | Result | Notes                                                                                                                         |
+| ---------- | --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | Plan created          | n/a    | From UI/UX audit                                                                                                              |
+| 2026-12-09 | M0.1 docs drift       | done   | Updated IN_ORDER, ARCHITECTURE, ARCHITECTURE_UPGRADE_PLAN, AGENTS; grep confirms no stale limits                              |
+| 2026-12-09 | M0.2 lint/format      | done   | ESLint 9 + Prettier added and wired to CI; tree formatted; docs counts updated (98 unit, 43 browser); full gate passed        |
+| 2026-12-09 | M0.3 browser coverage | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added |

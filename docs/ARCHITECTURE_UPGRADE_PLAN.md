@@ -27,16 +27,16 @@ application is independently implemented and has no private dependency.
 
 ## Milestones
 
-| Stage | Implemented result | Verification |
-| --- | --- | --- |
-| 1. Analysis and plan | Baseline limitations, public scope, architecture and staged verification | Repository/configuration review |
-| 2. In-order CPU | Explicit latches, bypassing, interlocks, bubbles, multi-cycle EX, branch flush, ordered retirement, fatal alignment faults | Directed, seeded and interpreter differential tests |
-| 3. In-order visualization | Live SVG, latch inspection, bypass/recovery indicators, events, full dynamic timeline including squashes | Browser controls and diagram checks |
-| 4. OoO foundations | PRF, RAT, committed map, free list, rename, dispatch, oldest-ready issue, wakeup, four units, ROB and retirement | Allocation invariants, dependency/WAR/WAW, ordering and random resource configurations |
-| 5. OoO visualization | Clickable live SVG, ROB table, rename/physical inspectors, issue readiness and dependency reasons | Browser diagram and inspector checks |
-| 6. Memory and recovery | Conservative LSQ, commit-only stores, three predictor modes, younger squash, rename reconstruction, precise fatal faults | Memory/full-state checks, nested recovery and wrong-path-fault suppression |
-| 7. Learning and comparison | Config/reset, highlighted assembly, eleven examples, clock history, lifecycles, event charts, independent comparison verification | All examples exercised in both models and browser |
-| 8. Verification and readiness | Documentation, desktop/mobile screenshots, static build and CI compatibility | Install, TypeScript/build, unit/differential tests, Chrome smoke checks |
+| Stage                         | Implemented result                                                                                                                | Verification                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1. Analysis and plan          | Baseline limitations, public scope, architecture and staged verification                                                          | Repository/configuration review                                                        |
+| 2. In-order CPU               | Explicit latches, bypassing, interlocks, bubbles, multi-cycle EX, branch flush, ordered retirement, fatal alignment faults        | Directed, seeded and interpreter differential tests                                    |
+| 3. In-order visualization     | Live SVG, latch inspection, bypass/recovery indicators, events, full dynamic timeline including squashes                          | Browser controls and diagram checks                                                    |
+| 4. OoO foundations            | PRF, RAT, committed map, free list, rename, dispatch, oldest-ready issue, wakeup, four units, ROB and retirement                  | Allocation invariants, dependency/WAR/WAW, ordering and random resource configurations |
+| 5. OoO visualization          | Clickable live SVG, ROB table, rename/physical inspectors, issue readiness and dependency reasons                                 | Browser diagram and inspector checks                                                   |
+| 6. Memory and recovery        | Conservative LSQ, commit-only stores, three predictor modes, younger squash, rename reconstruction, precise fatal faults          | Memory/full-state checks, nested recovery and wrong-path-fault suppression             |
+| 7. Learning and comparison    | Config/reset, highlighted assembly, eleven examples, clock history, lifecycles, event charts, independent comparison verification | All examples exercised in both models and browser                                      |
+| 8. Verification and readiness | Documentation, desktop/mobile screenshots, static build and CI compatibility                                                      | Install, TypeScript/build, unit/differential tests, Chrome smoke checks                |
 
 ## Deliberate modeling limits
 
@@ -48,7 +48,7 @@ branch checkpoints, pipelined unit initiation intervals or writeback-port limits
 Retirement width is fixed at one. Faults terminate simulation without privileged
 trap handlers. Frontend queues are bounded internally, not configurable.
 Recovery rebuilds mappings functionally rather than modeling hardware rollback
-latency. Runs are bounded at 160 retirements/2,000 clocks and 128 static instructions.
+latency. Runs are bounded at 10,000 retirements/100,000 clocks and 1,024 static instructions.
 
 ## Verification strategy
 

@@ -51,13 +51,13 @@ Stop a running development server before switching branches. Use `npm run dev` a
 
 ## Workspace
 
-| Route | Purpose |
-| --- | --- |
-| `/#/explorer` | Source editor, datapath, timeline, reorder buffer, rename, scheduler, memory queue, charts, and trace |
-| `/#/performance` | Independent CPU comparison, interpreter verification, pinned runs, and execution metrics |
-| `/#/learn` | Searchable lesson list and assembly reference |
-| `/#/learn/:lessonId` | Concept, interactive mini-processor, runnable example, and quiz |
-| `/#/learn/glossary` | Searchable technical definitions |
+| Route                | Purpose                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/#/explorer`        | Source editor, datapath, timeline, reorder buffer, rename, scheduler, memory queue, charts, and trace |
+| `/#/performance`     | Independent CPU comparison, interpreter verification, pinned runs, and execution metrics              |
+| `/#/learn`           | Searchable lesson list and assembly reference                                                         |
+| `/#/learn/:lessonId` | Concept, interactive mini-processor, runnable example, and quiz                                       |
+| `/#/learn/glossary`  | Searchable technical definitions                                                                      |
 
 Select an instruction in the editor gutter, diagram, buffer, trace, or timeline to open its inspector. A full-size **Inspect current source line** action is also available beside Assemble. Timeline cells select their clock as well as their instruction. The inspector distinguishes committed register/memory state from speculative rename/queue state.
 
@@ -65,16 +65,16 @@ Select an instruction in the editor gutter, diagram, buffer, trace, or timeline 
 
 ## Keyboard shortcuts
 
-| Key | Action |
-| --- | --- |
-| Space | Run / pause |
-| → / ← | Next / previous cycle |
-| R | Reset |
-| F | Run to completion |
-| [ / ] | Previous / next visualization tab |
+| Key                | Action                                         |
+| ------------------ | ---------------------------------------------- |
+| Space              | Run / pause                                    |
+| → / ←              | Next / previous cycle                          |
+| R                  | Reset                                          |
+| F                  | Run to completion                              |
+| [ / ]              | Previous / next visualization tab              |
 | Ctrl / Command + K | Search commands, examples, views, and settings |
-| ? | Help and shortcuts |
-| Esc | Close a dialog, popover, or tour |
+| ?                  | Help and shortcuts                             |
+| Esc                | Close a dialog, popover, or tour               |
 
 Shortcuts respect typing fields and native control behavior. Tab groups and mode controls use arrow keys; modal dialogs contain focus and restore it when closed. Mobile users can open commands and saved experiments from the workspace menu.
 
@@ -102,19 +102,21 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ## Verification
 
 ```bash
-npm test                  # 91 unit tests; includes all 79 original CPU tests
+npm run lint              # ESLint (TypeScript + React hooks)
+npm run format:check      # Prettier formatting
+npm test                  # 98 unit tests across nine files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget
-npx playwright install chromium
-npm run test:browser      # workflows, axe, keyboard, responsive, visual checks
+npx playwright install chromium firefox webkit
+npm run test:browser      # workflows/a11y on three browsers, visuals on Chromium
 npm run test:a11y         # accessibility subset
 npm run test:visual       # reviewed screenshot baselines
 ```
 
-The suite uses the matching Chromium revision installed by Playwright, including in CI. Set `CHROME_BIN` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use another compatible executable for workflow/accessibility checks; visual baselines should use the matching revision because browser font rendering can differ. Review baseline changes before running `npm run test:visual -- --update-snapshots`.
+Workflow and accessibility checks run on Chromium, Firefox, and WebKit. Visual baselines are Chromium-only because font rendering differs between browsers; they use the matching Chromium revision installed by Playwright, including in CI. Set `CHROME_BIN` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use another compatible Chromium executable for workflow/accessibility checks. Review baseline changes before running `npm run test:visual -- --update-snapshots`.
 
-The measured desktop production build scored **100 Performance / 100 Accessibility / 100 Best Practices** in Lighthouse. Initial JavaScript is **about 96 KB gzip**. See [quality results and methodology](docs/QUALITY_REPORT.md).
+The measured desktop production build scored **100 Performance / 100 Accessibility / 100 Best Practices** in Lighthouse. Initial JavaScript is **about 97 KB gzip**. See [quality results and methodology](docs/QUALITY_REPORT.md).
 
 ## Accessibility
 

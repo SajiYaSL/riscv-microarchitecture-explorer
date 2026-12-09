@@ -14,6 +14,10 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Format check
+        run: npm run format:check
       - name: UI token checks
         run: npm run check:ui
       - name: Unit tests
@@ -22,8 +26,8 @@ jobs:
         run: npm run build
       - name: Initial bundle budget
         run: npm run check:bundle
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Browser, accessibility, and visual tests
         run: npm run test:browser
       - name: Upload browser report

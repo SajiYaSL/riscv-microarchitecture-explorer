@@ -6,18 +6,18 @@ RVMX is a quiet, precise workspace for learning through direct inspection. Code,
 
 `src/styles/tokens.css` is the application’s source of truth for surfaces, text, semantic colors, stage colors, typography, spacing, shape, motion, and layering. `themes.css` overrides those tokens for light and high-contrast appearances.
 
-| Role | Token / convention |
-| --- | --- |
-| Main canvas, navigation, panels | `--bg-0` through `--bg-3` |
-| Primary, secondary, supporting text | `--text-1`, `--text-2`, `--text-3` |
-| Main action and selected state | `--accent`, `--accent-contrast`, `--accent-soft` |
-| Information, success, warning, error | Semantic `--info`, `--success`, `--warning`, `--danger` tokens and soft surfaces |
-| Instruction stages | `--stage-*`; one palette shared by diagrams, tokens, timelines, legends, and charts |
-| UI / code | Bundled Inter Variable / JetBrains Mono Variable |
-| Text | 15px body, 13px supporting text, 12px minimum labels |
-| Spacing | 4, 8, 12, 16, 24, 32, 48px scale |
-| Controls | 40px desktop, 44px mobile/touch; compact editor gutter has an equivalent full-size inspection action |
-| Motion | 120–200ms, removed under reduced motion |
+| Role                                 | Token / convention                                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Main canvas, navigation, panels      | `--bg-0` through `--bg-3`                                                                            |
+| Primary, secondary, supporting text  | `--text-1`, `--text-2`, `--text-3`                                                                   |
+| Main action and selected state       | `--accent`, `--accent-contrast`, `--accent-soft`                                                     |
+| Information, success, warning, error | Semantic `--info`, `--success`, `--warning`, `--danger` tokens and soft surfaces                     |
+| Instruction stages                   | `--stage-*`; one palette shared by diagrams, tokens, timelines, legends, and charts                  |
+| UI / code                            | Bundled Inter Variable / JetBrains Mono Variable                                                     |
+| Text                                 | 15px body, 13px supporting text, 12px minimum labels                                                 |
+| Spacing                              | 4, 8, 12, 16, 24, 32, 48px scale                                                                     |
+| Controls                             | 40px desktop, 44px mobile/touch; compact editor gutter has an equivalent full-size inspection action |
+| Motion                               | 120–200ms, removed under reduced motion                                                              |
 
 Light-theme stage fills use darker colors with light text; dark-theme fills use lighter colors with dark text. Text and selection do not depend on stage color alone.
 

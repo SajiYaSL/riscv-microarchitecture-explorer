@@ -1,17 +1,23 @@
 import {test, expect} from '@playwright/test';
-import {openWorkspace} from './helpers';
+import {openWorkspace, settle} from './helpers';
+import {EXAMPLES} from '../../src/engine/programs';
 
 test('first-run choices and example execution work without a backend', async ({page}) => {
-  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await page.getByRole('radio', {name: /I’m learning/}).focus(); await page.keyboard.press('ArrowRight');
+  await page.getByRole('radio', {name: /I’m learning/}).focus();
+  await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', {name: /I’m experienced/})).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', {name: 'Start exploring', exact: true}).click();
   await expect(page.getByRole('radio', {name: 'Expert', exact: true})).toHaveAttribute('aria-checked', 'true');
-  const examples = await page.getByLabel('Example program').locator('option').allTextContents();
+  await expect(page.locator('.program-status')).toContainText('Assembled');
+  await settle(page);
+  const examples = Object.keys(EXAMPLES);
   expect(examples).toHaveLength(11);
   for (const example of examples) {
     await page.getByLabel('Example program').selectOption(example);
+    await expect(page.getByLabel('Example program')).toHaveValue(example);
     await page.getByRole('button', {name: 'Assemble / load', exact: true}).click();
     await page.getByRole('button', {name: 'Finish', exact: true}).click();
     await page.getByRole('link', {name: 'Performance Lab', exact: true}).click();
@@ -41,9 +47,27 @@ test('configuration validates changes and preserves precise fault behavior', asy
   await expect(page.getByText('Verified against interpreter', {exact: true})).toBeVisible();
 });
 
-test('drafts, loaded source, themes, routes, and compressed links survive reload', async ({page, browser}) => {
+test('drafts, loaded source, themes, routes, and compressed links survive reload', async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  // Firefox and WebKit do not support clipboard permissions; stub the write and read it back.
+  const stubClipboard = browserName !== 'chromium';
+  if (stubClipboard) {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            (window as Window & {__copiedLink?: string}).__copiedLink = text;
+          },
+        },
+      });
+    });
+  }
   await openWorkspace(page);
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  if (!stubClipboard) await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByLabel('RISC-V assembly code').fill('ADDI x1,x0,31');
   await page.getByRole('button', {name: 'Assemble / load', exact: true}).click();
   await page.getByLabel('RISC-V assembly code').fill('ADDI x1,x0,');
@@ -56,18 +80,27 @@ test('drafts, loaded source, themes, routes, and compressed links survive reload
   await page.getByLabel('RISC-V assembly code').fill('ADDI x1,x0,31');
   await page.getByRole('button', {name: 'Assemble / load', exact: true}).click();
   await page.getByLabel('Theme', {exact: true}).selectOption('light');
-  await page.getByRole('link', {name: 'Performance Lab', exact: true}).click(); await page.reload();
-  await expect(page).toHaveURL(/#\/performance$/); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', {name: 'Performance Lab', exact: true}).click();
+  await page.reload();
+  await expect(page).toHaveURL(/#\/performance$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('button', {name: 'Share', exact: true}).click();
   await expect(page.getByText('Workspace link copied. Share your experiment.', {exact: true})).toBeVisible();
-  const link = await page.evaluate(() => navigator.clipboard.readText()); expect(link).toContain('?share=2z.');
-  const context = await browser.newContext(); const recipient = await context.newPage();
+  const link = stubClipboard
+    ? await page.evaluate(() => (window as Window & {__copiedLink?: string}).__copiedLink ?? '')
+    : await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toContain('?share=2z.');
+  const context = await browser.newContext();
+  const recipient = await context.newPage();
   try {
-    await recipient.goto(link); await expect(recipient.getByText('Shared workspace loaded. Ready when you are.', {exact: true})).toBeVisible();
+    await recipient.goto(link);
+    await expect(recipient.getByText('Shared workspace loaded. Ready when you are.', {exact: true})).toBeVisible();
     await recipient.getByRole('link', {name: 'CPU Explorer', exact: true}).click();
     await expect(recipient.getByLabel('RISC-V assembly code')).toHaveValue('ADDI x1,x0,31');
     await expect(recipient.getByRole('button', {name: 'Run simulation', exact: true})).toBeVisible();
-  } finally {await context.close();}
+  } finally {
+    await context.close();
+  }
 });
 
 test('learning stops playback and quizzes save progress with a runnable Try it action', async ({page}) => {
@@ -78,10 +111,13 @@ test('learning stops playback and quizzes save progress with a runnable Try it a
   await expect(page.getByRole('button', {name: 'Run simulation', exact: true})).toBeVisible();
   await page.goto('/#/learn/in-order');
   await page.getByRole('button', {name: 'Step', exact: true}).click();
-  await expect(page.locator('.mini-processor-event')).not.toHaveText('Advance a cycle to fetch your first instruction.');
+  await expect(page.locator('.mini-processor-event')).not.toHaveText(
+    'Advance a cycle to fetch your first instruction.',
+  );
   await page.getByLabel('Program order', {exact: true}).check();
   await page.getByLabel('When a producer result is available before register writeback', {exact: true}).check();
-  await page.getByRole('button', {name: 'Mark lesson complete', exact: true}).click(); await page.reload();
+  await page.getByRole('button', {name: 'Mark lesson complete', exact: true}).click();
+  await page.reload();
   await expect(page.getByRole('button', {name: 'Lesson completed', exact: true})).toBeVisible();
   await page.getByRole('button', {name: /Try it in Explorer/}).click();
   await expect(page).toHaveURL(/#\/explorer$/);
@@ -90,8 +126,15 @@ test('learning stops playback and quizzes save progress with a runnable Try it a
 });
 
 test('blocked storage does not prevent assembly or execution', async ({page}) => {
-  await page.addInitScript(() => {Object.defineProperty(window, 'localStorage', {get() {throw new Error('Storage unavailable');}});});
-  await page.goto('/'); await page.getByRole('button', {name: 'Start exploring', exact: true}).click();
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('Storage unavailable');
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Start exploring', exact: true}).click();
   await page.getByLabel('RISC-V assembly code').fill('ADDI x1,x0,7');
   await page.getByRole('button', {name: 'Assemble / load', exact: true}).click();
   await page.getByRole('button', {name: 'Finish', exact: true}).click();
@@ -100,13 +143,15 @@ test('blocked storage does not prevent assembly or execution', async ({page}) =>
 });
 
 test('mobile menu exposes commands and saved experiments without a keyboard', async ({page}) => {
-  await page.setViewportSize({width: 390, height: 844}); await openWorkspace(page);
+  await page.setViewportSize({width: 390, height: 844});
+  await openWorkspace(page);
   await page.getByRole('button', {name: 'Open workspace menu', exact: true}).click();
   await page.getByRole('button', {name: 'Saved experiments', exact: true}).click();
   await expect(page.getByRole('dialog', {name: 'Your experiments', exact: true})).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', {name: 'Open workspace menu', exact: true}).click();
   await page.getByRole('button', {name: 'Command menu', exact: true}).click();
-  await page.getByRole('combobox', {name: 'Search commands', exact: true}).fill('glossary'); await page.keyboard.press('Enter');
+  await page.getByRole('combobox', {name: 'Search commands', exact: true}).fill('glossary');
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('searchbox', {name: 'Search glossary', exact: true})).toBeVisible();
 });

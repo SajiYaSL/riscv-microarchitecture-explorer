@@ -80,20 +80,30 @@ loop:
 ADD  x3, x3, x1
 ADDI x1, x1, 1
 BNE  x1, x2, loop
-ADD  x4, x3, x0`
+ADD  x4, x3, x0`,
 } as const;
 export type ExampleName = keyof typeof EXAMPLES;
 
-export const EXPLANATIONS:Record<ExampleName,string>={
- 'Data Hazards':'RAW consumers require the latest producer. Inspect bypass events in-order and physical source tags out-of-order.',
- 'Independent Instructions':'Independent MULs contend for one nonpipelined multiply unit, while ALU work can overlap. Multiple units do not guarantee speedup.',
- 'Branch & Flush':'Static not-taken fetch follows the wrong path. The taken branch squashes the write to x3; x4 retires as 42.',
- 'Load-Use Hazard':'The immediate load consumer inserts one in-order bubble. OoO memory operations wait for all older memory operations to retire.',
- 'Sum 1 to 5':'The loop retires a sum of 15. Repeated branch PCs are separate dynamic instructions.',
- 'Basic Arithmetic':'Signed values use 32-bit wraparound. x3 becomes 5 and x4 becomes 19; writes to x0 are discarded.',
- 'Data Forwarding':'In-order EX/MEM and MEM/WB bypasses feed dependent operations without ALU RAW stalls at default latency.',
- 'Out-of-Order Scheduling':'The younger independent write to x4 can issue before the older ADD waiting for MUL. Retirement remains ordered.',
- 'Register Renaming':'Each x1 writer gets a different physical destination. The older reader retains its source mapping: x3 = 12, x4 = 21.',
- 'Branch Prediction':'Compare static, one-bit and two-bit modes. Adaptive predictors learn repeated taken outcomes, then may miss loop exit.',
- 'Memory Dependencies':'The first load observes 25; the second observes 5. No load bypasses an older memory operation in this conservative model.'
+export const EXPLANATIONS: Record<ExampleName, string> = {
+  'Data Hazards':
+    'RAW consumers require the latest producer. Inspect bypass events in-order and physical source tags out-of-order.',
+  'Independent Instructions':
+    'Independent MULs contend for one nonpipelined multiply unit, while ALU work can overlap. Multiple units do not guarantee speedup.',
+  'Branch & Flush':
+    'Static not-taken fetch follows the wrong path. The taken branch squashes the write to x3; x4 retires as 42.',
+  'Load-Use Hazard':
+    'The immediate load consumer inserts one in-order bubble. OoO memory operations wait for all older memory operations to retire.',
+  'Sum 1 to 5': 'The loop retires a sum of 15. Repeated branch PCs are separate dynamic instructions.',
+  'Basic Arithmetic':
+    'Signed values use 32-bit wraparound. x3 becomes 5 and x4 becomes 19; writes to x0 are discarded.',
+  'Data Forwarding':
+    'In-order EX/MEM and MEM/WB bypasses feed dependent operations without ALU RAW stalls at default latency.',
+  'Out-of-Order Scheduling':
+    'The younger independent write to x4 can issue before the older ADD waiting for MUL. Retirement remains ordered.',
+  'Register Renaming':
+    'Each x1 writer gets a different physical destination. The older reader retains its source mapping: x3 = 12, x4 = 21.',
+  'Branch Prediction':
+    'Compare static, one-bit and two-bit modes. Adaptive predictors learn repeated taken outcomes, then may miss loop exit.',
+  'Memory Dependencies':
+    'The first load observes 25; the second observes 5. No load bypasses an older memory operation in this conservative model.',
 };

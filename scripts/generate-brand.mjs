@@ -2,10 +2,23 @@
 import {readFile, writeFile} from 'node:fs/promises';
 const tokens = await readFile('src/styles/tokens.css', 'utf8');
 const values = new Map([...tokens.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(match => [match[1], match[2].trim()]));
-const color = name => {const value = values.get(name); if (!value) throw Error(`Missing token ${name}`); return value;};
+const color = name => {
+  const value = values.get(name);
+  if (!value) throw Error(`Missing token ${name}`);
+  return value;
+};
 const logo = `<rect width="64" height="64" rx="16" fill="${color('--accent')}"/><path d="M12 32h9l7-18 10 36 7-18h8" fill="none" stroke="${color('--accent-contrast')}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-await writeFile('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>RVMX</title>${logo}</svg>\n`);
-const phases = [['IF', '--stage-fetch'], ['ID', '--stage-decode'], ['EX', '--stage-exec'], ['MEM', '--stage-memory'], ['WB', '--stage-retire']];
+await writeFile(
+  'public/favicon.svg',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>RVMX</title>${logo}</svg>\n`,
+);
+const phases = [
+  ['IF', '--stage-fetch'],
+  ['ID', '--stage-decode'],
+  ['EX', '--stage-exec'],
+  ['MEM', '--stage-memory'],
+  ['WB', '--stage-retire'],
+];
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <rect width="1200" height="630" fill="${color('--bg-0')}"/>
 <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="${color('--border-subtle')}" stroke-width=".5"/></pattern></defs>
@@ -26,5 +39,24 @@ ${[0, 1, 2, 3].map(index => `<path d="M${810 + index * 46},134V150 M${810 + inde
 ${phases.map(([label, token], index) => `<g transform="translate(${668 + index * 88} 435)"><rect width="74" height="62" rx="10" fill="${color('--bg-2')}" stroke="${color('--border')}"/><rect x="13" y="12" width="6" height="6" rx="2" fill="${color(token)}"/><text x="37" y="43" text-anchor="middle" font-family="Inter Variable,Arial,sans-serif" font-size="17" fill="${color('--text-1')}">${label}</text>${index < 4 ? `<path d="M74 31H88" stroke="${color('--border-strong')}"/>` : ''}</g>`).join('')}
 </svg>`;
 await writeFile('public/og-image.svg', og + '\n');
-await writeFile('public/site.webmanifest', JSON.stringify({name: 'RVMX · RISC-V Architecture Lab', short_name: 'RVMX', description: 'Explore every cycle of your RISC-V program.', start_url: './#/explorer', display: 'standalone', background_color: color('--bg-0'), theme_color: color('--accent'), icons: [{src: '/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: '/icon-512.png', sizes: '512x512', type: 'image/png'}]}, null, 2) + '\n');
+await writeFile(
+  'public/site.webmanifest',
+  JSON.stringify(
+    {
+      name: 'RVMX · RISC-V Architecture Lab',
+      short_name: 'RVMX',
+      description: 'Explore every cycle of your RISC-V program.',
+      start_url: './#/explorer',
+      display: 'standalone',
+      background_color: color('--bg-0'),
+      theme_color: color('--accent'),
+      icons: [
+        {src: '/icon-192.png', sizes: '192x192', type: 'image/png'},
+        {src: '/icon-512.png', sizes: '512x512', type: 'image/png'},
+      ],
+    },
+    null,
+    2,
+  ) + '\n',
+);
 console.log('Generated SVG branding and app manifest from the theme tokens.');

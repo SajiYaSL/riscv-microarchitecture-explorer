@@ -4,8 +4,8 @@ Measured on 17 November 2026 using the production build on localhost. These meas
 
 ## Automated verification
 
-- **91 Vitest tests pass**, including all 79 original CPU/assembler tests and 12 workspace/tool checks.
-- **38 Playwright tests pass** with matching Chromium 159, including all 11 assembly examples, both independent engines, configuration validation, precise faults, saved drafts, share restoration, lessons, exports, comparisons, and mobile menu access.
+- **98 Vitest tests pass** across nine files, including the original CPU/assembler suite and workspace/tool checks.
+- **43 Playwright tests pass** with matching Chromium 159, including all 11 assembly examples, both independent engines, configuration validation, precise faults, saved drafts, share restoration, lessons, exports, comparisons, and mobile menu access. Firefox and WebKit also pass the 34-test workflow/accessibility subset (visual baselines stay Chromium-only).
 - Axe scans cover dark, light, and high-contrast themes; all main views, lesson/glossary routes, active visualizations, and dialogs have **zero violations** for the selected WCAG 2.2 AA rule sets.
 - Eight visual baselines cover dark/light Explorer layouts at **360, 768, 1280, and 1440px**. Additional layout checks cover **320, 390, 720, 760, 1024, and 1180px**.
 - Keyboard tests cover tab/radio arrows, native Space activation, focus wrapping/return, reduced motion, and mobile sheet resizing. Separate gesture checks cover dragging the sheet between snap heights.
@@ -15,11 +15,11 @@ Measured on 17 November 2026 using the production build on localhost. These meas
 
 Lighthouse 13.6.0, desktop preset, Chrome 157, initial welcome view at 1440 × 1000:
 
-| Category | Target | Result |
-| --- | --- | --- |
-| Performance | ≥90 | **100** |
-| Accessibility | ≥95 | **100** |
-| Best Practices | ≥95 | **100** |
+| Category       | Target | Result  |
+| -------------- | ------ | ------- |
+| Performance    | ≥90    | **100** |
+| Accessibility  | ≥95    | **100** |
+| Best Practices | ≥95    | **100** |
 
 First contentful paint and largest contentful paint were about **0.20 seconds**; total blocking time was **0 ms** and cumulative layout shift was **0.0002**.
 
@@ -27,7 +27,7 @@ Default out-of-order replay, 12 manual steps, click dispatch to next animation f
 
 ## Bundle
 
-- Initial JavaScript: **about 96 KB gzip**, below the enforced 110 KB budget.
+- Initial JavaScript: **about 97 KB gzip**, below the enforced 110 KB budget.
 - Global CSS: **12.5 KB gzip**.
 - Charts load separately: **113.2 KB gzip**.
 - Bundled font assets: Inter **48.3 KB** and JetBrains Mono **40.4 KB**.
@@ -37,11 +37,13 @@ Default out-of-order replay, 12 manual steps, click dispatch to next animation f
 
 ```bash
 npm ci
-npm test
+npm run lint
+npm run format:check
 npm run check:ui
+npm test
 npm run build
 npm run check:bundle
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:browser
 ```
 

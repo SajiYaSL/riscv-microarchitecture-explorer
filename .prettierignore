@@ -1,0 +1,10 @@
+dist/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+tests/e2e/__screenshots__/
+docs/screenshots/
+public/
+package-lock.json
+*.tsbuildinfo

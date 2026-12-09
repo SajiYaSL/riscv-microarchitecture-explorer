@@ -25,8 +25,13 @@ describe('workspace boundaries', () => {
   });
   it('bounds decompression before accepting a shared workspace', async () => {
     const source = new TextEncoder().encode(JSON.stringify({junk: 'a'.repeat(100000)}));
-    const compressed = new Uint8Array(await new Response(new Blob([source]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
-    const payload = btoa(Array.from(compressed, byte => String.fromCharCode(byte)).join('')).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    const compressed = new Uint8Array(
+      await new Response(new Blob([source]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer(),
+    );
+    const payload = btoa(Array.from(compressed, byte => String.fromCharCode(byte)).join(''))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
     await expect(decodeWorkspace(`2z.${payload}`)).rejects.toThrow('too large');
   });
   it('resolves bookmarkable views and preserves lesson IDs', () => {
@@ -37,9 +42,13 @@ describe('workspace boundaries', () => {
   });
   it('continues in memory when browser storage is unavailable', () => {
     expect(readSaved('missing', 4, () => null)).toBe(4);
-    const store = createStore({value: 1}, 'test'); let notifications = 0;
+    const store = createStore({value: 1}, 'test');
+    let notifications = 0;
     const unsubscribe = store.subscribe(() => notifications++);
-    store.set(previous => ({value: previous.value + 2})); unsubscribe(); store.set({value: 8});
-    expect(notifications).toBe(1); expect(store.get().value).toBe(8);
+    store.set(previous => ({value: previous.value + 2}));
+    unsubscribe();
+    store.set({value: 8});
+    expect(notifications).toBe(1);
+    expect(store.get().value).toBe(8);
   });
 });

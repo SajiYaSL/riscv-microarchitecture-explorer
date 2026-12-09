@@ -60,6 +60,7 @@ independently written. No private source, configuration or traces are used.
 
 The application is a static Vite/React client with no backend or paid APIs.
 Charts load in a separate dynamic chunk. Fonts fall back to local system faces;
-no network font dependency is required. Runs precompute at most 2,000 clocks
-or 160 retirements; Previous and the history slider select stored snapshots.
+no network font dependency is required. Runs precompute at most 100,000 clocks
+or 10,000 retirements (1,024 static instructions); Previous and the history
+slider select stored snapshots.
 These are pedagogical resource bounds, not architectural exceptions.

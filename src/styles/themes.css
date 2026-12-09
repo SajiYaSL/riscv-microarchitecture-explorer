@@ -67,5 +67,7 @@
 }
 
 @media (prefers-contrast: more) {
-  :root:not([data-theme='light']) { --border-subtle: var(--border-strong); }
+  :root:not([data-theme='light']) {
+    --border-subtle: var(--border-strong);
+  }
 }
