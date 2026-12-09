@@ -296,7 +296,7 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
         break;
       case 'JAL':
         e.value = ins.pc + 4;
-        e.nextPC = ins.target!;
+        e.nextPC = ins.target ?? (a + (ins.imm ?? 0)) >>> 0;
         break;
       case 'NOP':
         break;
@@ -425,15 +425,17 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
       const ins = program.instructions[s.fetchPC / 4];
       if (!ins) break;
       const state = s.predictorTable[ins.pc] ?? (config.predictor === 'two-bit' ? 1 : 0);
+      const directTarget = ins.target;
       const taken =
-        ins.op === 'JAL' ||
-        (['BEQ', 'BNE'].includes(ins.op) &&
-          config.predictor !== 'static' &&
-          state >= (config.predictor === 'two-bit' ? 2 : 1));
+        directTarget !== undefined &&
+        (ins.op === 'JAL' ||
+          (['BEQ', 'BNE'].includes(ins.op) &&
+            config.predictor !== 'static' &&
+            state >= (config.predictor === 'two-bit' ? 2 : 1)));
       const e: DynamicInstruction = {
         id: s.nextId++,
         ins,
-        predictedPC: taken ? ins.target! : ins.pc + 4,
+        predictedPC: taken ? directTarget : ins.pc + 4,
         predictionTaken: taken,
       };
       instructions.push({...e, history: {[s.cycle]: 'Fetch'}, reason: {}});

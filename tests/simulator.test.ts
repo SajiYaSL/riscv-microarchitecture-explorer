@@ -27,6 +27,70 @@ describe('assembler and ISA oracle', () => {
     expect(t.registers[4]).toBe(15);
     expect(t.truncated).toBe(false);
   });
+  it('accepts every ABI register alias', () => {
+    const names = [
+      'zero',
+      'ra',
+      'sp',
+      'gp',
+      'tp',
+      't0',
+      't1',
+      't2',
+      's0',
+      's1',
+      'a0',
+      'a1',
+      'a2',
+      'a3',
+      'a4',
+      'a5',
+      'a6',
+      'a7',
+      's2',
+      's3',
+      's4',
+      's5',
+      's6',
+      's7',
+      's8',
+      's9',
+      's10',
+      's11',
+      't3',
+      't4',
+      't5',
+      't6',
+    ];
+    const p = assemble(names.map(name => `mv x0, ${name}`).join('\n'));
+    expect(p.instructions.map(ins => ins.rs1)).toEqual(names.map((_, index) => index));
+    expect(assemble('mv x0, FP').instructions[0].rs1).toBe(8);
+  });
+  it('expands pseudos without changing dynamic instruction text', () => {
+    const p = assemble('li a0, 7\nmv ra, a0\nadd sp, ra, zero\nsw sp, 0(sp)\nlw t0, 0(sp)\nj done\nnop\ndone: ret');
+    expect(p.instructions.map(ins => ins.op)).toEqual(['ADDI', 'ADD', 'ADD', 'SW', 'LW', 'JAL', 'NOP', 'JAL']);
+    expect(p.instructions[0]).toMatchObject({op: 'ADDI', rd: 10, rs1: 0, imm: 7, text: 'li a0, 7'});
+    expect(p.instructions[1]).toMatchObject({op: 'ADD', rd: 1, rs1: 10, rs2: 0, text: 'mv ra, a0'});
+    expect(p.instructions[2]).toMatchObject({op: 'ADD', rd: 2, rs1: 1, rs2: 0});
+    expect(p.instructions[3]).toMatchObject({op: 'SW', rs2: 2, rs1: 2, imm: 0});
+    expect(p.instructions[4]).toMatchObject({op: 'LW', rd: 5, rs1: 2, imm: 0});
+    expect(p.instructions[5]).toMatchObject({op: 'JAL', rd: 0, target: 28});
+    expect(p.instructions[6]).toMatchObject({op: 'NOP', text: 'nop'});
+    expect(p.instructions[7]).toMatchObject({op: 'JAL', rd: 0, rs1: 1, imm: 0, text: 'ret'});
+  });
+  it('executes a pseudo call and return', () => {
+    const t = executeProgram(
+      assemble('li a0, 0\njal ra, sub\naddi a0, a0, 1\nj done\nsub: addi a1, zero, 2\nret\ndone: add a2, a1, zero'),
+    );
+    expect(t.registers[10]).toBe(1);
+    expect(t.registers[11]).toBe(2);
+    expect(t.registers[12]).toBe(2);
+    expect(t.fault).toBeUndefined();
+  });
+  it('rejects malformed pseudo operands', () => {
+    expect(() => assemble('li x1, 4096')).toThrow(/ADDI immediate/);
+    expect(() => assemble('ret x1')).toThrow(/RET expects 0 operand/);
+  });
   it('rejects invalid registers and labels', () => {
     expect(() => assemble('ADD x32,x1,x2')).toThrow(/invalid register/);
     expect(() => assemble('BEQ x1,x2,missing')).toThrow(/unknown branch label/);

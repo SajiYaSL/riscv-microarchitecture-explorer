@@ -3,7 +3,9 @@
 The previous trace scheduler has been removed. `src/cpu/ooo/engine.ts` executes
 assembly instructions from live speculative state and never calls the
 architectural interpreter. This is an original, bounded teaching model of an
-RV32 subset, not a production core or full ISA implementation.
+RV32 subset, not a production core or full ISA implementation. ABI register
+aliases and the `li`, `mv`, `j`, `ret`, and `nop` pseudo-instructions expand
+before fetch while keeping their source text.
 
 ## Clock contract
 
@@ -69,7 +71,8 @@ protection, MMIO, caches or external agents.
 Static mode predicts conditional branches not taken. Per-PC one-bit predictors
 start not-taken; two-bit saturating counters start weakly not-taken (1), predict
 taken at 2/3, increment on taken and decrement on not-taken. JAL's direct target
-is known during fetch. Prediction compares next PCs; a branch to the sequential
+is known during fetch; the indirect `ret` form predicts fallthrough and recovers
+when `ra` resolves. Prediction compares next PCs; a branch to the sequential
 next instruction requires no recovery even if taken.
 
 Predictors train at execution resolution, including speculative branches that

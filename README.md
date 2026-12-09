@@ -104,7 +104,7 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ```bash
 npm run lint              # ESLint (TypeScript + React hooks)
 npm run format:check      # Prettier formatting
-npm test                  # 100 unit tests across nine files
+npm test                  # 105 unit tests across nine files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget

@@ -77,7 +77,7 @@ screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **100 passed**, nine files, including the original engine tests.
+- `npm test`: **105 passed**, nine files, including the original engine tests.
 - `npm run build`: successful strict TypeScript and static Vite build.
 - Charts are dynamically split from the initial application bundle.
 - `npm run test:browser`: **114 passed** across Chromium, Firefox, and WebKit,

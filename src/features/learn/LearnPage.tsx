@@ -157,8 +157,12 @@ export default function LearnPage() {
           </table>
         </div>
         <p className="inspector-note">
-          A teaching subset of RV32, including multiplication. No caches, trap handlers, CSRs, atomics, or compressed
-          instructions.{' '}
+          A teaching subset of RV32, including multiplication. ABI register aliases (<span className="mono">zero</span>,{' '}
+          <span className="mono">ra</span>, <span className="mono">sp</span>, <span className="mono">gp</span>,{' '}
+          <span className="mono">tp</span>, <span className="mono">t0</span>–<span className="mono">t6</span>,{' '}
+          <span className="mono">s0</span>/<span className="mono">fp</span>–<span className="mono">s11</span>, and{' '}
+          <span className="mono">a0</span>–<span className="mono">a7</span>) are accepted; pseudo-instructions expand
+          before execution. No caches, trap handlers, CSRs, atomics, or compressed instructions.{' '}
           <a href="https://docs.riscv.org/reference/isa/unpriv/rv32.html" target="_blank" rel="noreferrer">
             Public ISA specification ↗
           </a>

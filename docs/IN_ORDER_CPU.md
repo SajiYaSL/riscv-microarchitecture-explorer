@@ -5,7 +5,9 @@ MEM and WB. An independent instruction takes five clocks at default latency;
 N independent instructions take N+4 clocks including fill/drain.
 `fetchLatch`, `ifid`, `idex`, `exmem`, and `memwb` expose the latch contents.
 Null means bubble. Architectural PC is the next PC after the last retirement;
-frontend fetch PC can be ahead or on a wrong path.
+frontend fetch PC can be ahead or on a wrong path. The assembler accepts ABI
+register aliases and expands `li`, `mv`, `j`, `ret`, and `nop` before fetch
+while retaining the original source text.
 
 ALU values are computed when entering EX and become available after their
 configured EX occupancy. EX/MEM and MEM/WB bypassing supplies operands to the
@@ -23,8 +25,10 @@ committed in that clock. There are no caches, port conflicts, memory protection,
 MMIO or external memory agents.
 
 Static sequential fetch predicts conditional branches not taken. Branches and
-JAL resolve at the EX-to-MEM boundary; a redirect clears both younger frontend
-latches, and fetch restarts the next clock. A branch whose next PC is sequential
+JAL resolve at the EX-to-MEM boundary; direct JAL targets come from the label,
+while the `ret` pseudo reads `ra` and redirects on the following clock. A
+redirect clears both younger frontend latches, and fetch restarts the next
+clock. A branch whose next PC is sequential
 needs no redirect. Squashed instructions cannot enter EX or modify state.
 
 Misaligned LW/SW cause a fatal simulator fault, including LW into x0. Older WB

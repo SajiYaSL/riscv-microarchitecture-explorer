@@ -116,7 +116,7 @@ export function executeProgram(
         break;
       case 'JAL':
         value = pc + 4;
-        next = ins.target!;
+        next = ins.target ?? (a + (ins.imm ?? 0)) >>> 0;
         taken = true;
         break;
       case 'NOP':

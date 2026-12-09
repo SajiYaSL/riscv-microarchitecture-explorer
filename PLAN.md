@@ -96,12 +96,12 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ### M2.1 ABI register names and pseudo-instructions
 
-- [ ] Accept ABI aliases (`zero`, `ra`, `sp`, `a0`-`a7`, `t0`-`t6`,
+- [x] Accept ABI aliases (`zero`, `ra`, `sp`, `a0`-`a7`, `t0`-`t6`,
       `s0`-`s11`) in `src/engine/assembler.ts`.
-- [ ] Expand a small pseudo set (`li`, `mv`, `j`, `ret`, `nop`) to existing ops
+- [x] Expand a small pseudo set (`li`, `mv`, `j`, `ret`, `nop`) to existing ops
       before execution; keep dynamic instruction text stable for tests/UI.
-- [ ] Preserve the 1,024 static-instruction limit and error messages.
-- [ ] Update `docs/ARCHITECTURE.md`, `docs/IN_ORDER_CPU.md`,
+- [x] Preserve the 1,024 static-instruction limit and error messages.
+- [x] Update `docs/ARCHITECTURE.md`, `docs/IN_ORDER_CPU.md`,
       `docs/OUT_OF_ORDER_CPU.md`, and the assembly reference content.
 - Verify: assembler tests for aliases/pseudos; both engines still verify against
   the interpreter.
@@ -192,3 +192,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-09 | M1.1 lazy simulation  | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms |
 | 2026-12-09 | M1.2 deep links       | done   | Hash encodes cycle/tab/instruction; load/hashchange restore with clamping; StrictMode-safe route effect; 99 unit and 114 browser tests pass                                                    |
 | 2026-12-09 | M1.3 snapshot sharing | done   | Share schema v3 adds clamped cycle/tab/instruction while decoding 2z/2r; restored shares become deep links; bounds preserved                                                                   |
+| 2026-12-09 | M2.1 aliases/pseudos  | done   | ABI aliases and li/mv/j/ret/nop expand before fetch; ret uses indirect JAL through ra; source text and limits preserved; 105 unit tests                                                        |

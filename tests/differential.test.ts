@@ -55,6 +55,13 @@ describe('full-state differential verification', () => {
   it('never forwards a discarded write to x0', () => {
     checkBoth('ADDI x0,x0,33\nADD x1,x0,x0\nMUL x0,x1,x1\nADDI x2,x0,9');
   });
+  it('verifies pseudo calls and returns in both engines', () => {
+    for (const config of configs)
+      checkBoth(
+        'li a0, 0\njal ra, sub\naddi a0, a0, 1\nj done\nsub: addi a1, zero, 2\nret\ndone: add a2, a1, zero',
+        config,
+      );
+  });
   it('does not mark safety-limited comparisons verified', () => {
     const p = assemble('loop: JAL x0,loop');
     const a = simulate(p, 'inorder'),

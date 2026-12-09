@@ -485,4 +485,28 @@ export const ASSEMBLY_REFERENCE = [
   },
   {instruction: 'JAL', format: 'rd, label', description: 'Jump and write the return address', example: 'JAL x1,finish'},
   {instruction: 'NOP', format: '—', description: 'No effect; still retires', example: 'NOP'},
+  {
+    instruction: 'LI (pseudo)',
+    format: 'rd, imm12',
+    description: 'Load an immediate through ADDI rd,x0,imm12',
+    example: 'LI a0,7',
+  },
+  {
+    instruction: 'MV (pseudo)',
+    format: 'rd, rs',
+    description: 'Copy a register through ADD rd,rs,x0',
+    example: 'MV a0,a1',
+  },
+  {
+    instruction: 'J (pseudo)',
+    format: 'label',
+    description: 'Jump through JAL x0,label',
+    example: 'J end',
+  },
+  {
+    instruction: 'RET (pseudo)',
+    format: '—',
+    description: 'Return through ra using an indirect JAL',
+    example: 'RET',
+  },
 ];
