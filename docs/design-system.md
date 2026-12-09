@@ -46,7 +46,7 @@ See [components.md](components.md) for APIs, variants, and interaction contracts
 
 The shell is in `src/app/`; features are in `src/features/`; separate workspace, UI, settings, and experiment stores live in `src/state/`.
 
-Supported views: `/#/explorer`, `/#/performance`, `/#/learn`, `/#/learn/:lessonId`, and `/#/learn/glossary`. Hash routing works on static hosts. Share links use compressed, bounded data and open paused.
+Supported views: `/#/explorer`, `/#/performance`, `/#/learn`, `/#/learn/:lessonId`, and `/#/learn/glossary`. Hash routing works on static hosts. Share links use compressed, bounded data, restore the encoded cycle/tab/instruction snapshot, and open paused.
 
 Browser storage is optional. Program drafts, the assembled source, settings, presets, experiments, and progress persist locally when available. Learn pauses playback. Changing CPU settings restarts both models.
 

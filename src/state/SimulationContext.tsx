@@ -104,12 +104,16 @@ function useSimulationModel(route: Route) {
     if (!route.share) return;
     let active = true;
     decodeWorkspace(route.share)
-      .then(input => {
+      .then(({workspace, view}) => {
         if (!active) return;
-        simulationActions.restore(input);
+        simulationActions.restore(workspace);
         settingsStore.set({welcomed: true});
         notify('Shared workspace loaded. Ready when you are.');
-        history.replaceState(null, '', `${location.pathname}${location.search}#${route.path}`);
+        history.replaceState(
+          null,
+          '',
+          `${location.pathname}${location.search}#${formatViewHash(route.path, view ?? {})}`,
+        );
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       })
       .catch(() => {

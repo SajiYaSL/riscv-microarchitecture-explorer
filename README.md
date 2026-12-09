@@ -16,7 +16,7 @@ RVMX is a browser-based RISC-V architecture lab for students and engineers. Writ
 - **Three themes:** Dark, Light, and High contrast, with bundled Inter and JetBrains Mono fonts.
 - **Mobile support:** labeled bottom navigation, 44px execution controls, a More sheet, and an inspector sheet with drag/keyboard resizing.
 
-The application runs locally in the browser. No backend, account, or paid API is required. Share links include the program and CPU configuration; saved experiments and progress otherwise stay on the device.
+The application runs locally in the browser. No backend, account, or paid API is required. Share links include the program, CPU configuration, and current snapshot view; saved experiments and progress otherwise stay on the device.
 
 ## Start locally
 
@@ -104,7 +104,7 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ```bash
 npm run lint              # ESLint (TypeScript + React hooks)
 npm run format:check      # Prettier formatting
-npm test                  # 99 unit tests across nine files
+npm test                  # 100 unit tests across nine files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget

@@ -87,9 +87,9 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ### M1.3 Share a specific snapshot
 
-- [ ] Extend the share schema with optional cycle/instruction/tab. Bump the
+- [x] Extend the share schema with optional cycle/instruction/tab. Bump the
       version prefix in `src/state/share.ts`; keep decoding old `2z`/`2r` links.
-- [ ] Enforce the existing byte/length bounds for the new payload.
+- [x] Enforce the existing byte/length bounds for the new payload.
 - Verify: old and new links both load; oversized payloads still fail safely.
 
 ## Phase 2 - Assembly authoring UX
@@ -191,3 +191,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-09 | M0.3 browser coverage | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added                                                                  |
 | 2026-12-09 | M1.1 lazy simulation  | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms |
 | 2026-12-09 | M1.2 deep links       | done   | Hash encodes cycle/tab/instruction; load/hashchange restore with clamping; StrictMode-safe route effect; 99 unit and 114 browser tests pass                                                    |
+| 2026-12-09 | M1.3 snapshot sharing | done   | Share schema v3 adds clamped cycle/tab/instruction while decoding 2z/2r; restored shares become deep links; bounds preserved                                                                   |

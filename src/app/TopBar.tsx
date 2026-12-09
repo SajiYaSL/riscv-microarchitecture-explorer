@@ -19,7 +19,12 @@ export function TopBar({route}: {route: Route}) {
   const share = async () => {
     setMenu(false);
     try {
-      const encoded = await encodeWorkspace(simulationStore.get());
+      const workspace = simulationStore.get();
+      const view =
+        route.view === 'explorer' || route.view === 'performance'
+          ? {cycle: workspace.cycle, tab: uiStore.get().tab, ins: uiStore.get().selected}
+          : undefined;
+      const encoded = await encodeWorkspace(workspace, view);
       const link = new URL(location.href);
       link.hash = `${route.path}?share=${encoded}`;
       try {

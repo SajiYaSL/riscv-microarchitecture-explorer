@@ -4,6 +4,14 @@ import {decodeWorkspace, encodeWorkspace} from '../src/state/share';
 import {formatViewHash, parseRoute} from '../src/app/router';
 import {createStore, readSaved} from '../src/state/createStore';
 
+function sharePayload(value: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
+}
+
 describe('workspace boundaries', () => {
   it('validates restored work without accepting invalid CPU settings', () => {
     expect(validateWorkspace(DEFAULT_WORKSPACE)).toEqual(DEFAULT_WORKSPACE);
@@ -15,12 +23,30 @@ describe('workspace boundaries', () => {
   it('round-trips Unicode program text and CPU settings through a compressed share link', async () => {
     const source = {...DEFAULT_WORKSPACE, code: '# café — example\nADDI x1,x0,7'};
     const encoded = await encodeWorkspace(source);
-    expect((await decodeWorkspace(encoded)).loadedSource).toBe(source.code);
-    expect((await decodeWorkspace(encoded)).config).toEqual(source.config);
+    const decoded = await decodeWorkspace(encoded);
+    expect(encoded).toMatch(/^3[zr]\./);
+    expect(decoded.workspace.loadedSource).toBe(source.code);
+    expect(decoded.workspace.config).toEqual(source.config);
+    expect(decoded.view).toBeUndefined();
+  });
+  it('round-trips snapshots and keeps decoding legacy links', async () => {
+    const source = {...DEFAULT_WORKSPACE, code: 'ADDI x1,x0,7'};
+    const encoded = await encodeWorkspace(source, {cycle: 42, tab: 'timeline', ins: 0});
+    const decoded = await decodeWorkspace(encoded);
+    expect(decoded.workspace.loadedSource).toBe(source.code);
+    expect(decoded.view).toEqual({cycle: 42, tab: 'timeline', ins: 0});
+    const legacy = await decodeWorkspace(`2r.${sharePayload(DEFAULT_WORKSPACE)}`);
+    expect(legacy.workspace.loadedSource).toBe(DEFAULT_WORKSPACE.loadedSource);
+    expect(legacy.view).toBeUndefined();
+    const clamped = await decodeWorkspace(
+      `3r.${sharePayload({...DEFAULT_WORKSPACE, cycle: -1, tab: 'bogus', ins: 1.5})}`,
+    );
+    expect(clamped.view).toEqual({cycle: 0, tab: 'datapath', ins: 0});
   });
   it('rejects malformed or oversized shared input', async () => {
     await expect(decodeWorkspace('wrong.value')).rejects.toThrow();
     await expect(decodeWorkspace('2r.' + 'a'.repeat(17000))).rejects.toThrow();
+    await expect(decodeWorkspace('3r.' + 'a'.repeat(17000))).rejects.toThrow();
     await expect(encodeWorkspace({...DEFAULT_WORKSPACE, code: 'INVALID'})).rejects.toThrow();
   });
   it('bounds decompression before accepting a shared workspace', async () => {
@@ -33,6 +59,7 @@ describe('workspace boundaries', () => {
       .replaceAll('/', '_')
       .replace(/=+$/, '');
     await expect(decodeWorkspace(`2z.${payload}`)).rejects.toThrow('too large');
+    await expect(decodeWorkspace(`3z.${payload}`)).rejects.toThrow('too large');
   });
   it('resolves bookmarkable views and preserves lesson IDs', () => {
     expect(parseRoute('#/performance').view).toBe('performance');

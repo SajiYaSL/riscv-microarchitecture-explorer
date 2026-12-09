@@ -104,17 +104,25 @@ test('drafts, loaded source, themes, routes, and compressed links survive reload
   await page.reload();
   await expect(page).toHaveURL(/#\/performance$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', {name: 'CPU Explorer', exact: true}).click();
+  for (let step = 0; step < 3; step++) await page.getByRole('button', {name: 'Next cycle'}).click();
+  await page.getByRole('tab', {name: 'Timeline'}).click();
+  await page.getByRole('button', {name: /Inspect instruction I1:/}).click();
   await page.getByRole('button', {name: 'Share', exact: true}).click();
   await expect(page.getByText('Workspace link copied. Share your experiment.', {exact: true})).toBeVisible();
   const link = stubClipboard
     ? await page.evaluate(() => (window as Window & {__copiedLink?: string}).__copiedLink ?? '')
     : await page.evaluate(() => navigator.clipboard.readText());
-  expect(link).toContain('?share=2z.');
+  expect(link).toContain('?share=3z.');
   const context = await browser.newContext();
   const recipient = await context.newPage();
   try {
     await recipient.goto(link);
     await expect(recipient.getByText('Shared workspace loaded. Ready when you are.', {exact: true})).toBeVisible();
+    await expect(recipient).toHaveURL(/#\/explorer\?cycle=3&tab=timeline&ins=0$/);
+    await expect(recipient.locator('.clock-counter')).toContainText('Cycle 03');
+    await expect(recipient.getByRole('tab', {name: 'Timeline'})).toHaveAttribute('aria-selected', 'true');
+    await expect(recipient.locator('.instruction-kicker')).toContainText('I1');
     await recipient.getByRole('link', {name: 'CPU Explorer', exact: true}).click();
     await expect(recipient.getByLabel('RISC-V assembly code')).toHaveValue('ADDI x1,x0,31');
     await expect(recipient.getByRole('button', {name: 'Run simulation', exact: true})).toBeVisible();
