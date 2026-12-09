@@ -25,6 +25,19 @@ First contentful paint and largest contentful paint were about **0.20 seconds**;
 
 Default out-of-order replay, 12 manual steps, click dispatch to next animation frame: **16.6 ms median**, **16.7 ms p95**. The machine reached cycle 12 as expected. See [measurement data](quality-summary.json) for exact values and scenario.
 
+## Workspace latency with a large program
+
+Measured 9 December 2026 in Chromium 159 on the Vite dev server, median of three runs, using a 1,024-instruction independent-ADDI program.
+
+| Interaction                                                     | Before  | After   |
+| --------------------------------------------------------------- | ------- | ------- |
+| Cold start on `/learn` with a saved 1,024-instruction workspace | ~458 ms | ~246 ms |
+| Explorer load (Assemble / load click to next paint)             | ~329 ms | ~317 ms |
+| Editor keystroke (input event to next paint)                    | ~220 ms | ~211 ms |
+| Validation message for an invalid edit                          | ~152 ms | ~345 ms |
+
+Cold `/learn` startup no longer simulates either engine. Verification now runs only in the performance lab, and lifecycle rows are built only on views that render them. Explorer load and keystroke latency are dominated by rendering the 1,024-line editor, so the 200 ms validation debounce mainly removes per-keystroke validation work; it intentionally delays error feedback.
+
 ## Bundle
 
 - Initial JavaScript: **about 97 KB gzip**, below the enforced 110 KB budget.

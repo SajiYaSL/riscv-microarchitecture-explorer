@@ -1,5 +1,5 @@
 import {CheckCircle2, Circle, Crosshair, FileCode2, Play, Sparkles, Terminal, WrapText} from 'lucide-react';
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import {useSimulation} from '../../state/SimulationContext';
 import {simulationActions} from '../../state/simulationStore';
 import {notify, selectInstruction, useUI} from '../../state/uiStore';
@@ -7,11 +7,13 @@ import {useSettings} from '../../state/settingsStore';
 import {EXAMPLES, EXPLANATIONS, type ExampleName} from '../../engine/programs';
 import {AssemblyEditor} from '../../components/editor/AssemblyEditor';
 import {Button} from '../../components/ui/Button';
+import {lifecycles} from './lifecycles';
 
 export function ProgramPanel() {
   const [softWrap, setSoftWrap] = useState(false);
   const [cursorLine, setCursorLine] = useState(1);
-  const {code, loadedSource, sample, validation, activeLines, lives, current, step} = useSimulation();
+  const {code, loadedSource, sample, validation, activeLines, sim, current, step} = useSimulation();
+  const lives = useMemo(() => lifecycles(sim), [sim]);
   const {selected} = useUI();
   const {experience} = useSettings();
   const loaded = code === loadedSource;

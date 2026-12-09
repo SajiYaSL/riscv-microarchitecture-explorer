@@ -66,13 +66,13 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ### M1.1 Lazy simulation and debounced validation
 
-- [ ] In `src/state/SimulationContext.tsx`, simulate only on `explorer` and
+- [x] In `src/state/SimulationContext.tsx`, simulate only on `explorer` and
       `performance` routes; avoid simulating while on `/learn`.
-- [ ] Compute verification and `lifecycles()` only when the consuming view needs
+- [x] Compute verification and `lifecycles()` only when the consuming view needs
       them (or memoize behind the active route/tab).
-- [ ] Debounce draft `assemble()` validation (e.g. 150-250 ms) without delaying
+- [x] Debounce draft `assemble()` validation (e.g., 150-250 ms) without delaying
       the explicit "Assemble / load" action.
-- [ ] Measure load and typing latency on a 1,024-instruction program before and
+- [x] Measure load and typing latency on a 1,024-instruction program before and
       after; record numbers in `docs/QUALITY_REPORT.md`.
 - Verify: unit tests unchanged, browser suite passes, measured improvement.
 
@@ -183,9 +183,10 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ## Status log
 
-| Date       | Milestone             | Result | Notes                                                                                                                         |
-| ---------- | --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-09 | Plan created          | n/a    | From UI/UX audit                                                                                                              |
-| 2026-12-09 | M0.1 docs drift       | done   | Updated IN_ORDER, ARCHITECTURE, ARCHITECTURE_UPGRADE_PLAN, AGENTS; grep confirms no stale limits                              |
-| 2026-12-09 | M0.2 lint/format      | done   | ESLint 9 + Prettier added and wired to CI; tree formatted; docs counts updated (98 unit, 43 browser); full gate passed        |
-| 2026-12-09 | M0.3 browser coverage | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added |
+| Date       | Milestone             | Result | Notes                                                                                                                                                                                          |
+| ---------- | --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | Plan created          | n/a    | From UI/UX audit                                                                                                                                                                               |
+| 2026-12-09 | M0.1 docs drift       | done   | Updated IN_ORDER, ARCHITECTURE, ARCHITECTURE_UPGRADE_PLAN, AGENTS; grep confirms no stale limits                                                                                               |
+| 2026-12-09 | M0.2 lint/format      | done   | ESLint 9 + Prettier added and wired to CI; tree formatted; docs counts updated (98 unit, 43 browser); full gate passed                                                                         |
+| 2026-12-09 | M0.3 browser coverage | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added                                                                  |
+| 2026-12-09 | M1.1 lazy simulation  | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms |

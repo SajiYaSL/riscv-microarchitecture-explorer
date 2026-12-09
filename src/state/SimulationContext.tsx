@@ -1,30 +1,61 @@
-import {createContext, useContext, useEffect, useMemo, type ReactNode} from 'react';
+import {createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {assemble} from '../engine/assembler';
-import {simulate, stateAt} from '../engine/simulator';
+import {simulate, stateAt, type Mode, type Simulation} from '../engine/simulator';
 import {compareArchitecturalState} from '../cpu/verification/compare';
 import {useWorkspace, simulationStore, simulationActions} from './simulationStore';
 import {uiStore, notify} from './uiStore';
 import {decodeWorkspace} from './share';
-import {lifecycles} from '../features/explorer/lifecycles';
 import {settingsStore} from './settingsStore';
 import type {Route} from '../app/router';
+
+function emptySimulation(mode: Mode): Simulation {
+  return {
+    mode,
+    events: [],
+    totalCycles: 0,
+    retired: 0,
+    ipc: 0,
+    cpi: 0,
+    stalls: 0,
+    registers: Array<number>(32).fill(0),
+    memory: new Map(),
+    instructions: [],
+    truncated: false,
+  };
+}
+const EMPTY_SIMULATIONS = {inorder: emptySimulation('inorder'), ooo: emptySimulation('ooo')};
+
+function useDebouncedValue<T>(value: T, delay: number) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return debounced;
+}
 
 function useSimulationModel(route: Route) {
   const workspace = useWorkspace();
   const {loadedSource, code, mode, config, cycle, playing, speed} = workspace;
-  const program = useMemo(() => assemble(loadedSource), [loadedSource]);
+  const executable = route.view === 'explorer' || route.view === 'performance';
+  const program = useMemo(() => (executable ? assemble(loadedSource) : null), [executable, loadedSource]);
+  const validationCode = useDebouncedValue(code, 200);
   const validation = useMemo(() => {
+    if (validationCode === loadedSource) return '';
     try {
-      assemble(code);
+      assemble(validationCode);
       return '';
     } catch (error) {
       return (error as Error).message;
     }
-  }, [code]);
-  const simulations = useMemo(
-    () => ({inorder: simulate(program, 'inorder', config), ooo: simulate(program, 'ooo', config)}),
-    [program, config],
-  );
+  }, [validationCode, loadedSource]);
+  const simulationCache = useRef<{inorder: Simulation; ooo: Simulation} | null>(null);
+  const simulations = useMemo(() => {
+    if (!executable || !program) return simulationCache.current ?? EMPTY_SIMULATIONS;
+    const next = {inorder: simulate(program, 'inorder', config), ooo: simulate(program, 'ooo', config)};
+    simulationCache.current = next;
+    return next;
+  }, [executable, program, config]);
   const sim = simulations[mode];
   const total =
     route.view === 'performance'
@@ -37,10 +68,12 @@ function useSimulationModel(route: Route) {
   const pipeline = sim.snapshots?.[selectedClock],
     ooo = sim.oooSnapshots?.[selectedClock];
   const verification = useMemo(
-    () => compareArchitecturalState(program, simulations.inorder, simulations.ooo),
-    [program, simulations],
+    () =>
+      route.view === 'performance' && program
+        ? compareArchitecturalState(program, simulations.inorder, simulations.ooo)
+        : null,
+    [route.view, program, simulations],
   );
-  const lives = useMemo(() => lifecycles(sim), [sim]);
   const events = pipeline?.events ?? ooo?.events ?? [];
   const activeLines = new Set<number>();
   if (code === loadedSource) {
@@ -119,7 +152,6 @@ function useSimulationModel(route: Route) {
     pipeline,
     ooo,
     verification,
-    lives,
     events,
     activeLines,
     fault,

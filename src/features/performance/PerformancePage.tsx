@@ -28,13 +28,15 @@ export default function PerformancePage() {
         </div>
         <ExportMenu />
       </div>
-      <div className={`verification-banner ${verification.verified ? 'verified' : 'unverified'}`}>
-        {verification.verified ? <CheckCircle2 size={22} /> : <CircleAlert size={22} />}
-        <div>
-          <strong>{verification.verified ? 'Verified against interpreter' : 'Verification needs attention'}</strong>
-          <p>{verification.message}</p>
+      {verification && (
+        <div className={`verification-banner ${verification.verified ? 'verified' : 'unverified'}`}>
+          {verification.verified ? <CheckCircle2 size={22} /> : <CircleAlert size={22} />}
+          <div>
+            <strong>{verification.verified ? 'Verified against interpreter' : 'Verification needs attention'}</strong>
+            <p>{verification.message}</p>
+          </div>
         </div>
-      </div>
+      )}
       <div className="comparison-highlight">
         <span className="comparison-highlight-icon">
           <MoveUpRight size={23} />
