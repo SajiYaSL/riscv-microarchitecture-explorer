@@ -10,7 +10,7 @@ RVMX is a browser-based RISC-V architecture lab for students and engineers. Writ
 
 - **A focused workspace:** fixed playback controls, visualization tabs, a synchronized inspector, and a configuration drawer with presets and a change preview.
 - **Guided or Expert:** explanations and a five-step tour for learning; denser tools, split views, and trace analysis for deeper inspection.
-- **Work that stays with you:** bookmarkable routes, saved drafts and assembled source, local experiments/presets, and compressed share links that open paused.
+- **Work that stays with you:** bookmarkable routes with cycle, tab, and instruction state, saved drafts and assembled source, local experiments/presets, and compressed share links that open paused.
 - **Learn by trying:** 13 short lessons with real-snapshot mini-processors, runnable examples, quizzes, saved progress, a searchable glossary, and assembly reference.
 - **Analysis tools:** command search, keyboard shortcuts, pinned-run comparisons, CSV/JSON data, standalone SVG/PNG images, and copied run summaries.
 - **Three themes:** Dark, Light, and High contrast, with bundled Inter and JetBrains Mono fonts.
@@ -104,7 +104,7 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ```bash
 npm run lint              # ESLint (TypeScript + React hooks)
 npm run format:check      # Prettier formatting
-npm test                  # 98 unit tests across nine files
+npm test                  # 99 unit tests across nine files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget

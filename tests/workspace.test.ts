@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {DEFAULT_WORKSPACE, validateWorkspace} from '../src/state/simulationStore';
 import {decodeWorkspace, encodeWorkspace} from '../src/state/share';
-import {parseRoute} from '../src/app/router';
+import {formatViewHash, parseRoute} from '../src/app/router';
 import {createStore, readSaved} from '../src/state/createStore';
 
 describe('workspace boundaries', () => {
@@ -39,6 +39,24 @@ describe('workspace boundaries', () => {
     expect(parseRoute('#/learn/forwarding').lessonId).toBe('forwarding');
     expect(parseRoute('#/explorer?share=2z.test').share).toBe('2z.test');
     expect(parseRoute('#/unknown').view).toBe('missing');
+  });
+  it('parses and formats deep links for snapshot state', () => {
+    expect(parseRoute('#/explorer?cycle=42&tab=timeline&ins=7')).toMatchObject({
+      view: 'explorer',
+      cycle: 42,
+      tab: 'timeline',
+      ins: 7,
+    });
+    expect(parseRoute('#/explorer?cycle=-1&tab=bogus&ins=1.5')).toMatchObject({
+      cycle: 0,
+      tab: 'datapath',
+      ins: 0,
+    });
+    expect(parseRoute('#/explorer')).toMatchObject({cycle: undefined, tab: undefined, ins: undefined});
+    expect(formatViewHash('/explorer', {cycle: 42, tab: 'timeline', ins: 7})).toBe(
+      '/explorer?cycle=42&tab=timeline&ins=7',
+    );
+    expect(formatViewHash('/explorer', {cycle: 0, tab: 'datapath', ins: null})).toBe('/explorer');
   });
   it('continues in memory when browser storage is unavailable', () => {
     expect(readSaved('missing', 4, () => null)).toBe(4);

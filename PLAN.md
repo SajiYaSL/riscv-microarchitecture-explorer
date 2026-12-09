@@ -78,11 +78,11 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ### M1.2 Deep links for workspace state
 
-- [ ] Encode `cycle`, visualization `tab`, and selected instruction in the hash
+- [x] Encode `cycle`, visualization `tab`, and selected instruction in the hash
       (e.g. `#/explorer?cycle=42&tab=timeline&ins=7`).
-- [ ] Restore them on load and on `hashchange`; keep invalid values clamped.
-- [ ] Keep plain `#/explorer` behavior unchanged.
-- [ ] Add unit coverage for parse/serialize and browser coverage for reload.
+- [x] Restore them on load and on `hashchange`; keep invalid values clamped.
+- [x] Keep plain `#/explorer` behavior unchanged.
+- [x] Add unit coverage for parse/serialize and browser coverage for reload.
 - Verify: reload and pasted links restore the same snapshot/view.
 
 ### M1.3 Share a specific snapshot
@@ -190,3 +190,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-09 | M0.2 lint/format      | done   | ESLint 9 + Prettier added and wired to CI; tree formatted; docs counts updated (98 unit, 43 browser); full gate passed                                                                         |
 | 2026-12-09 | M0.3 browser coverage | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added                                                                  |
 | 2026-12-09 | M1.1 lazy simulation  | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms |
+| 2026-12-09 | M1.2 deep links       | done   | Hash encodes cycle/tab/instruction; load/hashchange restore with clamping; StrictMode-safe route effect; 99 unit and 114 browser tests pass                                                    |

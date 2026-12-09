@@ -3,10 +3,10 @@ import {assemble} from '../engine/assembler';
 import {simulate, stateAt, type Mode, type Simulation} from '../engine/simulator';
 import {compareArchitecturalState} from '../cpu/verification/compare';
 import {useWorkspace, simulationStore, simulationActions} from './simulationStore';
-import {uiStore, notify} from './uiStore';
+import {uiStore, notify, useUI, selectInstruction} from './uiStore';
 import {decodeWorkspace} from './share';
 import {settingsStore} from './settingsStore';
-import type {Route} from '../app/router';
+import {formatViewHash, type Route} from '../app/router';
 
 function emptySimulation(mode: Mode): Simulation {
   return {
@@ -36,6 +36,7 @@ function useDebouncedValue<T>(value: T, delay: number) {
 
 function useSimulationModel(route: Route) {
   const workspace = useWorkspace();
+  const {tab: activeTab, selected: activeSelection} = useUI();
   const {loadedSource, code, mode, config, cycle, playing, speed} = workspace;
   const executable = route.view === 'explorer' || route.view === 'performance';
   const program = useMemo(() => (executable ? assemble(loadedSource) : null), [executable, loadedSource]);
@@ -63,6 +64,8 @@ function useSimulationModel(route: Route) {
       : sim.totalCycles;
   const current = Math.min(cycle, total),
     selectedClock = Math.min(current, sim.totalCycles);
+  const latestModel = useRef({executable, total, sim, mode});
+  latestModel.current = {executable, total, sim, mode};
   const state = stateAt(sim, current),
     previous = stateAt(sim, Math.max(0, current - 1));
   const pipeline = sim.snapshots?.[selectedClock],
@@ -98,14 +101,6 @@ function useSimulationModel(route: Route) {
     uiStore.set({selected: null, inspectorOpen: false, inspectedMode: null});
   }, [program, mode, config]);
   useEffect(() => {
-    uiStore.set({
-      selected: null,
-      inspectorOpen: false,
-      inspectedMode: null,
-      ...(route.view === 'explorer' ? {} : {tourStep: -1}),
-    });
-  }, [route.view]);
-  useEffect(() => {
     if (!route.share) return;
     let active = true;
     decodeWorkspace(route.share)
@@ -124,6 +119,31 @@ function useSimulationModel(route: Route) {
       active = false;
     };
   }, [route.share, route.path]);
+  useEffect(() => {
+    const latest = latestModel.current;
+    uiStore.set({
+      selected: null,
+      inspectorOpen: false,
+      inspectedMode: null,
+      ...(route.view === 'explorer' ? {} : {tourStep: -1}),
+    });
+    if (route.share || !latest.executable) return;
+    if (route.cycle !== undefined) simulationStore.set({cycle: Math.min(route.cycle, latest.total), playing: false});
+    if (route.tab) uiStore.set({tab: route.tab});
+    if (route.ins !== undefined && route.ins !== null && latest.sim.retired > 0)
+      selectInstruction(Math.min(route.ins, latest.sim.retired - 1), latest.mode);
+  }, [route]);
+  useEffect(() => {
+    const stored = simulationStore.get();
+    const {tab, selected} = uiStore.get();
+    if (!executable || route.share || stored.playing) return;
+    const nextHash = `#${formatViewHash(route.path, {
+      cycle: Math.min(stored.cycle, latestModel.current.total),
+      tab,
+      ins: selected,
+    })}`;
+    if (location.hash !== nextHash) history.replaceState(null, '', `${location.pathname}${location.search}${nextHash}`);
+  }, [executable, route.share, route.path, current, playing, activeTab, activeSelection]);
   const fault = pipeline?.fault ?? ooo?.fault;
   const status: 'error' | 'limited' | 'finished' | 'running' | 'paused' = fault
     ? 'error'

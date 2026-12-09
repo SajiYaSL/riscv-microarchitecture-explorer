@@ -27,6 +27,26 @@ test('first-run choices and example execution work without a backend', async ({p
   expect(errors).toEqual([]);
 });
 
+test('deep links restore cycle, tab, and instruction after reload', async ({page}) => {
+  await openWorkspace(page);
+  for (let step = 0; step < 3; step++) await page.getByRole('button', {name: 'Next cycle'}).click();
+  await page.getByRole('tab', {name: 'Timeline'}).click();
+  await page.getByRole('button', {name: /Inspect instruction I1:/}).click();
+  await expect(page.locator('.instruction-kicker')).toContainText('I1');
+  const params = new URLSearchParams((await page.evaluate(() => location.hash)).split('?')[1]);
+  expect(params.get('cycle')).toBe('3');
+  expect(params.get('tab')).toBe('timeline');
+  expect(params.get('ins')).toBe('0');
+  await page.reload();
+  await expect(page.locator('.clock-counter')).toContainText('Cycle 03');
+  await expect(page.getByRole('tab', {name: 'Timeline'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.instruction-kicker')).toContainText('I1');
+  await page.goto('/#/explorer?cycle=99999&ins=99999&tab=bogus');
+  await expect(page.locator('.clock-counter')).toContainText('Cycle 16');
+  await expect(page.getByRole('tab', {name: 'Datapath'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.instruction-kicker')).toContainText('I5');
+});
+
 test('configuration validates changes and preserves precise fault behavior', async ({page}) => {
   await openWorkspace(page);
   await page.getByRole('button', {name: 'Configure CPU', exact: true}).click();

@@ -77,12 +77,13 @@ screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **98 passed**, nine files, including the original engine tests.
+- `npm test`: **99 passed**, nine files, including the original engine tests.
 - `npm run build`: successful strict TypeScript and static Vite build.
 - Charts are dynamically split from the initial application bundle.
-- `npm run test:browser`: **43 Chromium tests passed**, including all eleven
-  examples, UI workflows, accessibility scans, and visual baselines; the
-  34-test workflow/accessibility subset also passed on Firefox and WebKit.
+- `npm run test:browser`: **114 passed** across Chromium, Firefox, and WebKit,
+  including all eleven examples, UI workflows, accessibility scans, visual
+  baselines, and deep-link restoration; the 35-test workflow/accessibility
+  subset passed on Firefox and WebKit.
 - `npm run check:ui` and `npm run check:bundle`: successful.
 - Local desktop production Lighthouse: **100 / 100 / 100** for Performance,
   Accessibility, and Best Practices; see [quality report](QUALITY_REPORT.md).

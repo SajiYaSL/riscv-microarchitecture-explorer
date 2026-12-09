@@ -4,8 +4,8 @@ Measured on 17 November 2026 using the production build on localhost. These meas
 
 ## Automated verification
 
-- **98 Vitest tests pass** across nine files, including the original CPU/assembler suite and workspace/tool checks.
-- **43 Playwright tests pass** with matching Chromium 159, including all 11 assembly examples, both independent engines, configuration validation, precise faults, saved drafts, share restoration, lessons, exports, comparisons, and mobile menu access. Firefox and WebKit also pass the 34-test workflow/accessibility subset (visual baselines stay Chromium-only).
+- **99 Vitest tests pass** across nine files, including the original CPU/assembler suite and workspace/tool checks.
+- **114 Playwright tests pass** across Chromium, Firefox, and WebKit, including all 11 assembly examples, both independent engines, configuration validation, precise faults, saved drafts, deep-link restoration, share restoration, lessons, exports, comparisons, and mobile menu access. The 35-test workflow/accessibility subset runs on Firefox and WebKit (visual baselines stay Chromium-only).
 - Axe scans cover dark, light, and high-contrast themes; all main views, lesson/glossary routes, active visualizations, and dialogs have **zero violations** for the selected WCAG 2.2 AA rule sets.
 - Eight visual baselines cover dark/light Explorer layouts at **360, 768, 1280, and 1440px**. Additional layout checks cover **320, 390, 720, 760, 1024, and 1180px**.
 - Keyboard tests cover tab/radio arrows, native Space activation, focus wrapping/return, reduced motion, and mobile sheet resizing. Separate gesture checks cover dragging the sheet between snap heights.
