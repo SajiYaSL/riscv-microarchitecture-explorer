@@ -85,11 +85,38 @@ const writes = (ins: Instruction) => (ins.rd !== undefined && ins.rd !== 0 ? ins
 export function executeProgram(
   program: Program,
   maxSteps: number = SIMULATION_LIMITS.retiredInstructions,
-): {trace: Trace[]; registers: number[]; memory: Map<number, number>; truncated: boolean; pc: number; fault?: string} {
+): {
+  trace: Trace[];
+  registers: number[];
+  csrs: number[];
+  mstatus: number;
+  mtvec: number;
+  mepc: number;
+  mcause: number;
+  mtval: number;
+  mip: number;
+  mie: number;
+  mcycle: number;
+  minstret: number;
+  memory: Map<number, number>;
+  truncated: boolean;
+  pc: number;
+  fault?: string;
+} {
   const regs = new Array<number>(32).fill(0),
     memory = new Map<number, number>(),
     csrs = new Array<number>(4096).fill(0), // 12-bit CSR address space
     trace: Trace[] = [];
+  // Trap registers
+  const mstatus = 0; // Machine status (MIE bit at bit 3)
+  const mtvec = 0; // Trap vector base address
+  let mepc = 0; // Exception PC
+  let mcause = 0; // Trap cause
+  let mtval = 0; // Trap value
+  const mip = 0; // Interrupt pending
+  const mie = 0; // Interrupt enable
+  let mcycle = 0; // Cycle counter
+  let minstret = 0; // Instructions retired counter
   let pc = 0;
   let fault: string | undefined;
   execution: while (pc >= 0 && pc < program.instructions.length * 4 && trace.length < maxSteps) {
@@ -247,7 +274,14 @@ export function executeProgram(
         csrs[ins.csr!] = csrs[ins.csr!] & ~ins.imm!;
         break;
       case 'ECALL':
-        fault = 'ECALL';
+        // ECALL trap: save mepc, mcause, mtval, jump to mtvec
+        mepc = pc;
+        mcause = 11; // ECALL from M-mode
+        mtval = 0;
+        pc = mtvec;
+        mcycle += 1;
+        minstret += 1;
+        continue;
         break;
       case 'NOP':
         break;
@@ -267,11 +301,25 @@ export function executeProgram(
       afterPC: next,
       csr: ins.csr,
     });
+    mcycle += 1;
+    minstret += 1;
+    // Check timer interrupt (if MIE enabled and mcycle matches)
+    // Simplified: skip timer interrupt for now
     pc = next;
   }
   return {
     trace,
     registers: regs,
+    csrs: csrs,
+    mstatus: mstatus,
+    mtvec: mtvec,
+    mepc: mepc,
+    mcause: mcause,
+    mtval: mtval,
+    mip: mip,
+    mie: mie,
+    mcycle: mcycle,
+    minstret: minstret,
     memory,
     pc,
     fault,
