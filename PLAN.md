@@ -254,7 +254,7 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 7. Phase 5 as capacity allows.
    - [x] M5.1-M5.6 ISA extensions and trap/CSR
    - [x] Lesson content authoring (JSON/MDX)
-   - [ ] Export all my work safety action
+   - [x] Export all my work safety action
    - [ ] Offline/PWA and opt-in telemetry evaluation
    - [ ] Screen-reader validation pass (NVDA/VoiceOver)
 
@@ -285,3 +285,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-10 | M5.6 Timer interrupt          | done   | Added timer interrupt (mcycle/mcycleh, mip/mie, MTIP/MTIE), interrupt pending/enable, timer interrupt handling in simulator and in-order engine; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                                                  |
 | 2026-12-10 | M5.6 Illegal instruction trap | done   | Added illegal instruction trap (default case in all engines) with mcause=2, mtval=PC; 143 unit and 159 browser tests pass; initial JS 105.7 KB gzip                                                                                                                                                             |
 | 2026-12-10 | Learn content authoring       | done   | Extracted lessons, glossary, and assembly reference to JSON files with validation; LearnPage loads from JSON at runtime; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                                                                          |
+| 2026-12-10 | Export all my work            | done   | Added exportAllWork() bundling workspace, settings, library, and simulation; Export menu button; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                                                                                                  |
