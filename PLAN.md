@@ -225,7 +225,18 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
   editor help/completion, and docs.
 - Implementation: 143 unit and 159 browser tests pass; initial JS 105.1 KB gzip.
 
-- [ ] ISA growth in stages: trap/CSR story. Update model docs each time.
+### M5.6 Trap/CSR story
+
+- [ ] Design minimal CSR register set (mstatus, mtvec, mepc, mcause, mtval, mip, mie, mcycle, minstret)
+- [ ] Implement CSR instructions (CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI, CSRRCI)
+- [ ] Implement trap mechanism: ecall, illegal instruction, misaligned address, timer interrupt
+- [ ] Add CSR read/write in both in-order and OoO engines
+- [ ] Update assembler, interpreter, and both engines for CSR instructions
+- [ ] Add trap handling in pipeline: redirect to mtvec, save mepc/mcause/mtval
+- [ ] Add timer interrupt (mcycle/mcycleh, mip/mie)
+- Verify: CSR read/write, ecall trap, illegal instruction trap, timer interrupt
+- Implementation: Update docs, add tests, maintain 110 KB budget
+
 - [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
 - [ ] Add an explicit "export all my work" safety action.
 - [ ] Evaluate offline/PWA and opt-in, privacy-respecting telemetry separately.
