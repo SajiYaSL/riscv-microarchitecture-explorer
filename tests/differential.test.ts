@@ -52,6 +52,9 @@ describe('full-state differential verification', () => {
     expect(a.registers[3]).toBe(1);
     expect(a.registers[4]).toBe(-2147483648);
   });
+  it('verifies LUI and AUIPC under resource configurations', () => {
+    for (const config of configs) checkBoth('LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0', config);
+  });
   it('verifies SLT and SLTU under resource configurations', () => {
     for (const config of configs)
       checkBoth('ADDI x1,x0,-5\nADDI x2,x0,10\nSLT x3,x1,x2\nSLTU x4,x1,x2\nSLT x5,x2,x1\nSLTU x6,x2,x1', config);

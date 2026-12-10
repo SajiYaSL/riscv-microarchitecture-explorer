@@ -19,6 +19,8 @@ const MNEMONICS = [
   {name: 'SRAI', help: 'Arithmetic right shift by a 5-bit immediate.'},
   {name: 'SLT', help: 'Set rd to 1 if rs1 < rs2 (signed), else 0.'},
   {name: 'SLTU', help: 'Set rd to 1 if rs1 < rs2 (unsigned), else 0.'},
+  {name: 'LUI', help: 'Load a 20-bit immediate into the upper bits of rd.'},
+  {name: 'AUIPC', help: 'Add a 20-bit immediate shifted left 12 to the current PC.'},
   {name: 'MUL', help: 'Multiply and keep the low 32 bits.'},
   {name: 'LW', help: 'Load an aligned 32-bit word.'},
   {name: 'SW', help: 'Store a 32-bit word.'},

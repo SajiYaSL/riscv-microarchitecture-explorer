@@ -178,6 +178,8 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
                     'SRAI',
                     'SLT',
                     'SLTU',
+                    'LUI',
+                    'AUIPC',
                     'NOP',
                   ].includes(ins.op)
                 ? timing.aluLatency
@@ -225,6 +227,12 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
             break;
           case 'SLTU':
             l.value = (a >>> 0 < b >>> 0 ? 1 : 0) | 0;
+            break;
+          case 'LUI':
+            l.value = (ins.imm! << 12) | 0;
+            break;
+          case 'AUIPC':
+            l.value = (ins.pc + (ins.imm! << 12)) | 0;
             break;
           case 'MUL':
             l.value = Math.imul(a, b);

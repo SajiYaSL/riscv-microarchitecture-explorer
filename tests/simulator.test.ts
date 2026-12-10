@@ -136,6 +136,17 @@ describe('assembler and ISA oracle', () => {
     expect(t.registers[5]).toBe(0);
     expect(t.registers[6]).toBe(1);
   });
+  it('executes LUI and AUIPC with upper immediates and PC-relative addressing', () => {
+    const t = executeProgram(assemble('LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0'));
+    expect(t.registers[1]).toBe(0x12345000);
+    // AUIPC at PC 4 (second instruction) -> 4 + 0x1000000 = 0x1000004
+    expect(t.registers[2]).toBe(0x1000004);
+  });
+  it('parses LUI/AUIPC immediates and rejects out-of-range', () => {
+    expect(assemble('LUI x1,0xfffff').instructions[0]).toMatchObject({op: 'LUI', rd: 1, imm: 0xfffff});
+    expect(() => assemble('LUI x1,0x100000')).toThrow(/LUI\/AUIPC immediate/);
+    expect(() => assemble('AUIPC x1,-1')).toThrow(/LUI\/AUIPC immediate/);
+  });
   it('parses shift immediates and rejects invalid amounts', () => {
     expect(assemble('SLLI x1,x2,0x1f').instructions[0]).toMatchObject({op: 'SLLI', rd: 1, rs1: 2, imm: 31});
     expect(() => assemble('SLLI x1,x2,32')).toThrow(/shift amount/);

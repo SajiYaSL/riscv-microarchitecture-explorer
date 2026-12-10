@@ -14,6 +14,8 @@ export type Op =
   | 'SRAI'
   | 'SLT'
   | 'SLTU'
+  | 'LUI'
+  | 'AUIPC'
   | 'MUL'
   | 'LW'
   | 'SW'
@@ -49,6 +51,8 @@ const ops = new Set([
   'SRAI',
   'SLT',
   'SLTU',
+  'LUI',
+  'AUIPC',
   'MUL',
   'LW',
   'SW',
@@ -192,6 +196,8 @@ export function assemble(source: string): Program {
       SRAI: 3,
       SLT: 3,
       SLTU: 3,
+      LUI: 2,
+      AUIPC: 2,
       MUL: 3,
       LW: 2,
       SW: 2,
@@ -207,6 +213,11 @@ export function assemble(source: string): Program {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.rs1 = reg(operands[1], line, operandColumns[1]);
       ins.rs2 = reg(operands[2], line, operandColumns[2]);
+    } else if (op === 'LUI' || op === 'AUIPC') {
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      ins.imm = num(operands[1], line, operandColumns[1]);
+      if (ins.imm < 0 || ins.imm > 0xfffff)
+        fail(line, operandColumns[1], 'LUI/AUIPC immediate must be a 20-bit unsigned value (0..1048575)');
     } else if (op === 'SLLI' || op === 'SRLI' || op === 'SRAI') {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.rs1 = reg(operands[1], line, operandColumns[1]);

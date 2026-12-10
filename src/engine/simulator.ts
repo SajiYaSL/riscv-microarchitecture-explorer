@@ -113,6 +113,12 @@ export function executeProgram(
       case 'SLTU':
         value = int(a >>> 0 < b >>> 0 ? 1 : 0);
         break;
+      case 'LUI':
+        value = (ins.imm! << 12) | 0;
+        break;
+      case 'AUIPC':
+        value = (pc + (ins.imm! << 12)) | 0;
+        break;
       case 'MUL':
         value = Math.imul(a, b);
         break;

@@ -487,6 +487,18 @@ export const ASSEMBLY_REFERENCE = [
     example: 'SLTU x3,x1,x2',
   },
   {
+    instruction: 'LUI',
+    format: 'rd, imm20',
+    description: 'Load a 20-bit immediate into the upper 20 bits of rd (lower 12 bits zero)',
+    example: 'LUI x1,0x12345',
+  },
+  {
+    instruction: 'AUIPC',
+    format: 'rd, imm20',
+    description: 'Add a 20-bit immediate shifted left 12 to the current PC',
+    example: 'AUIPC x1,0x1000',
+  },
+  {
     instruction: 'ADDI',
     format: 'rd, rs1, imm12',
     description: 'Add a signed 12-bit immediate',

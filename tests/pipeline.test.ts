@@ -74,6 +74,13 @@ describe('independent cycle-level pipeline', () => {
     expect(h.at(-1)!.registers[3]).toBe(0);
     expect(h.at(-1)!.registers[4]).toBe(5);
   });
+  it('matches the interpreter for LUI and AUIPC', () => {
+    const code = 'LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0';
+    differential(code);
+    const s = run(code).at(-1)!;
+    expect(s.registers[1]).toBe(0x12345000);
+    expect(s.registers[2]).toBe(0x1000004);
+  });
   it('matches the interpreter for SLT and SLTU', () => {
     const code = 'ADDI x1,x0,-5\nADDI x2,x0,10\nSLT x3,x1,x2\nSLTU x4,x1,x2\nSLT x5,x2,x1\nSLTU x6,x2,x1';
     differential(code);

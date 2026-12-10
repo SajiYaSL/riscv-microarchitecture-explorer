@@ -10,7 +10,7 @@ import {
   type CompletionCandidate,
 } from './assemblySupport';
 const tokens =
-  /(#[^\n]*|;[^\n]*|\b(?:ADD|ADDI|SUB|AND|OR|XOR|SLLI|SLL|SRLI|SRL|SRAI|SRA|SLTU|SLT|MUL|LW|SW|BEQ|BNE|JALR|JAL|NOP)\b|\bx\d+\b|\b\w+:|-?\b(?:0x[\da-f]+|\d+)\b)/gi;
+  /(#[^\n]*|;[^\n]*|\b(?:ADD|ADDI|SUB|AND|OR|XOR|SLLI|SLL|SRLI|SRL|SRAI|SRA|SLTU|SLT|LUI|AUIPC|MUL|LW|SW|BEQ|BNE|JALR|JAL|NOP)\b|\bx\d+\b|\b\w+:|-?\b(?:0x[\da-f]+|\d+)\b)/gi;
 export function AssemblyEditor({
   value,
   onChange,
@@ -147,7 +147,7 @@ export function AssemblyEditor({
                       ? 'register'
                       : /^-?(?:0x[\da-f]+|\d+)$/i.test(part)
                         ? 'number'
-                        : /^(ADD|ADDI|SUB|AND|OR|XOR|SLLI|SLL|SRLI|SRL|SRAI|SRA|SLTU|SLT|MUL|LW|SW|BEQ|BNE|JALR|JAL|NOP)$/i.test(
+                        : /^(ADD|ADDI|SUB|AND|OR|XOR|SLLI|SLL|SRLI|SRL|SRAI|SRA|SLTU|SLT|LUI|AUIPC|MUL|LW|SW|BEQ|BNE|JALR|JAL|NOP)$/i.test(
                               part,
                             )
                           ? 'opcode'

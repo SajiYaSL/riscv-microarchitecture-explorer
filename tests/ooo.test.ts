@@ -75,6 +75,12 @@ describe('independent OoO execution', () => {
     expect(s.registers[4]).toBe(5);
     expect(s.mispredictions).toBe(1);
   });
+  it('executes LUI and AUIPC in the ALU', () => {
+    const h = check('LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0');
+    const s = h.at(-1)!;
+    expect(s.registers[1]).toBe(0x12345000);
+    expect(s.registers[2]).toBe(0x1000004);
+  });
   it('executes SLT and SLTU in the ALU', () => {
     const h = check('ADDI x1,x0,-5\nADDI x2,x0,10\nSLT x3,x1,x2\nSLTU x4,x1,x2\nSLT x5,x2,x1\nSLTU x6,x2,x1');
     const s = h.at(-1)!;

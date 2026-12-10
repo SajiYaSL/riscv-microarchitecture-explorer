@@ -49,9 +49,11 @@ Selection is an Issue lifecycle clock; configurable execution latency counts
 following execution clocks, ending in Writeback. A completing unit can select its
 next operation in that same clock for execution beginning next clock. ALU and
 MUL latencies are configurable; memory latency is two, branch latency one.
-NOP, shifts, and SLT/SLTU follow the ALU path. Register shifts use `rs2[4:0]`;
+NOP, shifts, SLT/SLTU, LUI, and AUIPC follow the ALU path. Register shifts use `rs2[4:0]`;
 immediate shifts accept 0–31. SRL zero-fills and SRA sign-fills. SLT/SLTU
-perform signed and unsigned less-than comparisons and write 1 or 0. There is no
+perform signed and unsigned less-than comparisons and write 1 or 0. LUI loads
+a 20-bit immediate into the upper bits of a register; AUIPC adds a 20-bit
+immediate shifted left 12 to the current PC. There is no
 writeback-port contention model.
 
 ## Conservative load/store queue
