@@ -74,6 +74,13 @@ describe('independent cycle-level pipeline', () => {
     expect(h.at(-1)!.registers[3]).toBe(0);
     expect(h.at(-1)!.registers[4]).toBe(5);
   });
+  it('matches the interpreter for register and immediate shifts', () => {
+    const code =
+      'ADDI x1,x0,-8\nADDI x2,x0,35\nSLL x3,x1,x2\nSRL x4,x1,x2\nSRA x5,x1,x2\nSLLI x6,x1,1\nSRLI x7,x1,1\nSRAI x8,x1,1';
+    differential(code);
+    const s = run(code).at(-1)!;
+    expect(s.registers.slice(3, 9)).toEqual([-64, 536870911, -1, -16, 2147483644, -4]);
+  });
   it('keeps x0 zero but still faults on a load into x0 with precise older effects', () => {
     const h = run('ADDI x1,x0,9\nSW x1,0(x0)\nLW x0,1(x0)\nSW x1,4(x0)');
     const s = h.at(-1)!;

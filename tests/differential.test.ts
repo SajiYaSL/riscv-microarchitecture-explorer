@@ -52,6 +52,13 @@ describe('full-state differential verification', () => {
     expect(a.registers[3]).toBe(1);
     expect(a.registers[4]).toBe(-2147483648);
   });
+  it('verifies register and immediate shifts under resource configurations', () => {
+    for (const config of configs)
+      checkBoth(
+        'ADDI x1,x0,-8\nADDI x2,x0,35\nSLL x3,x1,x2\nSRL x4,x1,x2\nSRA x5,x1,x2\nSLLI x6,x1,1\nSRLI x7,x1,1\nSRAI x8,x1,1',
+        config,
+      );
+  });
   it('never forwards a discarded write to x0', () => {
     checkBoth('ADDI x0,x0,33\nADD x1,x0,x0\nMUL x0,x1,x1\nADDI x2,x0,9');
   });
@@ -100,9 +107,10 @@ describe('full-state differential verification', () => {
     }
   });
   it('uses the configured in-order multiply and ALU latencies', () => {
-    const p = assemble('ADDI x1,x0,3\nMUL x2,x1,x1');
+    const p = assemble('ADDI x1,x0,3\nSLLI x2,x1,1\nMUL x3,x1,x1');
     const h = runPipeline(p, 2000, 160, {aluLatency: 3, multiplyLatency: 7});
     expect(h.filter(s => s.stages.EX?.ins.op === 'ADDI')).toHaveLength(3);
+    expect(h.filter(s => s.stages.EX?.ins.op === 'SLLI')).toHaveLength(3);
     expect(h.filter(s => s.stages.EX?.ins.op === 'MUL')).toHaveLength(7);
   });
   it('verifies seeded acyclic control flow, wrong-path memory and register allocation pressure', () => {

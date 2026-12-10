@@ -75,6 +75,13 @@ describe('independent OoO execution', () => {
     expect(s.registers[4]).toBe(5);
     expect(s.mispredictions).toBe(1);
   });
+  it('executes register and immediate shifts in the ALU', () => {
+    const h = check(
+      'ADDI x1,x0,-8\nADDI x2,x0,35\nSLL x3,x1,x2\nSRL x4,x1,x2\nSRA x5,x1,x2\nSLLI x6,x1,1\nSRLI x7,x1,1\nSRAI x8,x1,1',
+    );
+    const s = h.at(-1)!;
+    expect(s.registers.slice(3, 9)).toEqual([-64, 536870911, -1, -16, 2147483644, -4]);
+  });
   it('conservatively orders loads and stores, including WAW memory addresses', () => {
     check('ADDI x1,x0,5\nMUL x2,x1,x1\nSW x2,0(x0)\nLW x3,0(x0)\nSW x1,0(x0)\nLW x4,0(x0)');
   });

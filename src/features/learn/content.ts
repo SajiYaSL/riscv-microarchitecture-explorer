@@ -469,6 +469,18 @@ export const ASSEMBLY_REFERENCE = [
     example: 'XOR x3,x1,x2',
   },
   {
+    instruction: 'SLL / SRL / SRA',
+    format: 'rd, rs1, rs2',
+    description: 'Shift by the low 5 bits of rs2; SRA sign-fills',
+    example: 'SRA x3,x1,x2',
+  },
+  {
+    instruction: 'SLLI / SRLI / SRAI',
+    format: 'rd, rs1, shamt',
+    description: 'Shift by a 5-bit immediate; SRAI sign-fills',
+    example: 'SRLI x3,x1,4',
+  },
+  {
     instruction: 'ADDI',
     format: 'rd, rs1, imm12',
     description: 'Add a signed 12-bit immediate',

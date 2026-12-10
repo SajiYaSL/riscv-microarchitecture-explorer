@@ -95,7 +95,7 @@ The simulation logic is unchanged by the UI redesign:
 - Static, 1-bit, and 2-bit branch prediction; actual wrong-path execution, younger squash, mapping recovery, and precise fatal alignment faults.
 - Both models are checked against an independent architectural interpreter.
 
-Supported instructions: **ADD, SUB, AND, OR, XOR, ADDI, MUL, LW, SW, BEQ, BNE, JAL, JALR, NOP**. Use x0–x31, labels, signed decimal/hex immediates, and aligned word addresses. Stores become architectural at retirement. Memory is sparse and zero initialized; addresses wrap to 32 bits. Misaligned loads/stores fault, including loads into x0.
+Supported instructions: **ADD, SUB, AND, OR, XOR, SLL, SRL, SRA, SLLI, SRLI, SRAI, ADDI, MUL, LW, SW, BEQ, BNE, JAL, JALR, NOP**. Use x0–x31, labels, signed decimal/hex immediates, and aligned word addresses. Stores become architectural at retirement. Memory is sparse and zero initialized; addresses wrap to 32 bits. Misaligned loads/stores fault, including loads into x0.
 
 This is a simplified RV32 teaching model. It does not implement the full ISA, caches, address speculation, store forwarding, trap handlers, CSRs, interrupts, atomics, or compressed instructions. Runs are bounded to **1,024 static instructions, 10,000 retirements, or 100,000 clocks**. The interpreter uses the same retirement budget as both CPUs. Timing describes the simulated model, rather than physical processor performance.
 
@@ -106,7 +106,7 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ```bash
 npm run lint              # ESLint (TypeScript + React hooks)
 npm run format:check      # Prettier formatting
-npm test                  # 125 unit tests across thirteen files
+npm test                  # 130 unit tests across thirteen files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget

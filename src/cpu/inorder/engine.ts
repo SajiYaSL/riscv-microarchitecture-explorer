@@ -163,7 +163,9 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
           remaining:
             ins.op === 'MUL'
               ? timing.multiplyLatency
-              : ['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'NOP'].includes(ins.op)
+              : ['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'SLL', 'SRL', 'SRA', 'SLLI', 'SRLI', 'SRAI', 'NOP'].includes(
+                    ins.op,
+                  )
                 ? timing.aluLatency
                 : 1,
         };
@@ -185,6 +187,24 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
             break;
           case 'XOR':
             l.value = a ^ b;
+            break;
+          case 'SLL':
+            l.value = (a << (b & 31)) | 0;
+            break;
+          case 'SRL':
+            l.value = (a >>> (b & 31)) | 0;
+            break;
+          case 'SRA':
+            l.value = a >> (b & 31);
+            break;
+          case 'SLLI':
+            l.value = (a << ins.imm!) | 0;
+            break;
+          case 'SRLI':
+            l.value = (a >>> ins.imm!) | 0;
+            break;
+          case 'SRAI':
+            l.value = a >> ins.imm!;
             break;
           case 'MUL':
             l.value = Math.imul(a, b);

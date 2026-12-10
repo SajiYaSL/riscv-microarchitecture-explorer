@@ -49,7 +49,9 @@ Selection is an Issue lifecycle clock; configurable execution latency counts
 following execution clocks, ending in Writeback. A completing unit can select its
 next operation in that same clock for execution beginning next clock. ALU and
 MUL latencies are configurable; memory latency is two, branch latency one.
-NOP follows the ALU path. There is no writeback-port contention model.
+NOP and shifts follow the ALU path. Register shifts use `rs2[4:0]`; immediate
+shifts accept 0–31. SRL zero-fills and SRA sign-fills. There is no
+writeback-port contention model.
 
 ## Conservative load/store queue
 

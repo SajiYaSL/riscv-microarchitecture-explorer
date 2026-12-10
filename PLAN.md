@@ -186,8 +186,19 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 - Implementation: both engines and the interpreter implement JALR; 125 unit
   tests and the full browser/accessibility suite pass.
 
-- [ ] ISA growth in stages: shifts, `SLT`, `LUI`/`AUIPC`, byte/half
-      accesses, then a minimal trap/CSR story. Update model docs each time.
+### M5.2 Add shifts
+
+- [x] Add `SLL`, `SRL`, `SRA` using `rs2[4:0]`, and `SLLI`, `SRLI`, `SRAI`
+      with 0–31 immediate amounts.
+- [x] Model logical zero fill for SRL/SRLI and sign fill for SRA/SRAI in the
+      interpreter and both CPU engines.
+- Verify: amount masking/bounds, negative operands, configured ALU latency,
+  differential execution, editor help/completion, and docs.
+- Implementation: shifts follow the ALU path; 130 unit and 159 browser tests
+  pass; initial JS 103.6 KB gzip.
+
+- [ ] ISA growth in stages: `SLT`, `LUI`/`AUIPC`, byte/half accesses, then a
+      minimal trap/CSR story. Update model docs each time.
 - [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
 - [ ] Add an explicit "export all my work" safety action.
 - [ ] Evaluate offline/PWA and opt-in, privacy-respecting telemetry separately.
@@ -223,3 +234,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-10 | M4.1 mobile reachability    | done   | Visualization follows the editor below 1180px, the KPI strip collapses behind a native Metrics disclosure below 760px, tabs stick while scrolling, and scroll padding clears the fixed bars; 119 unit and 156 browser tests pass; axe and overflow checks pass at 320, 390, and 760px; initial JS 103.0 KB gzip |
 | 2026-12-10 | M4.2 progressive disclosure | done   | Replaced Guided/Expert with a saved Explanations toggle; all tabs and split view stay available, lesson and advanced metric rows disclose progressively, and legacy preferences migrate on read; 121 unit and 159 browser tests pass; initial JS 103.1 KB gzip                                                  |
 | 2026-12-10 | M5.1 JALR                   | done   | Added standard `JALR rd, offset(rs1)` with signed 12-bit bounds, link writes, and bit-0 target clearing; `ret` expands to `JALR x0,0(ra)`; OoO predicts fallthrough and recovers at resolution; 125 unit and 159 browser tests pass; initial JS 103.2 KB gzip                                                   |
+| 2026-12-10 | M5.2 shifts                 | done   | Added SLL/SRL/SRA and SLLI/SRLI/SRAI with 5-bit amount masking, zero/sign fill, ALU latency coverage, editor help, and differential verification; 130 unit and 159 browser tests pass; initial JS 103.6 KB gzip                                                                                                 |

@@ -114,6 +114,25 @@ describe('assembler and ISA oracle', () => {
     expect(() => assemble('LW x1,0(x32)')).toThrow('Line 1, column 9: invalid register "x32"');
     expect(() => assemble('loop: NOP\nloop: NOP')).toThrow('Line 2, column 1: duplicate label loop');
   });
+  it('executes register and immediate shifts with sign and zero fill', () => {
+    const t = executeProgram(
+      assemble(
+        'ADDI x1,x0,-1\nADDI x2,x0,33\nSLL x3,x1,x2\nSRL x4,x1,x2\nSRA x5,x1,x2\nSLLI x6,x1,31\nSRLI x7,x1,31\nSRAI x8,x1,31',
+      ),
+    );
+    expect(t.registers[3]).toBe(-2);
+    expect(t.registers[4]).toBe(2147483647);
+    expect(t.registers[5]).toBe(-1);
+    expect(t.registers[6]).toBe(-2147483648);
+    expect(t.registers[7]).toBe(1);
+    expect(t.registers[8]).toBe(-1);
+  });
+  it('parses shift immediates and rejects invalid amounts', () => {
+    expect(assemble('SLLI x1,x2,0x1f').instructions[0]).toMatchObject({op: 'SLLI', rd: 1, rs1: 2, imm: 31});
+    expect(() => assemble('SLLI x1,x2,32')).toThrow(/shift amount/);
+    expect(() => assemble('SRAI x1,x2,-1')).toThrow(/shift amount/);
+    expect(() => assemble('SLL x1,x2')).toThrow(/SLL expects 3/);
+  });
   it('supports unsigned bitwise and signed int results', () => {
     const t = executeProgram(assemble('ADDI x1,x0,-1\nADDI x2,x0,4\nAND x3,x1,x2\nXOR x4,x1,x2'));
     expect(t.registers[3]).toBe(4);

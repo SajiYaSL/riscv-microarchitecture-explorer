@@ -89,6 +89,24 @@ export function executeProgram(
       case 'XOR':
         value = a ^ b;
         break;
+      case 'SLL':
+        value = int(a << (b & 31));
+        break;
+      case 'SRL':
+        value = int(a >>> (b & 31));
+        break;
+      case 'SRA':
+        value = a >> (b & 31);
+        break;
+      case 'SLLI':
+        value = int(a << ins.imm!);
+        break;
+      case 'SRLI':
+        value = int(a >>> ins.imm!);
+        break;
+      case 'SRAI':
+        value = a >> ins.imm!;
+        break;
       case 'MUL':
         value = Math.imul(a, b);
         break;

@@ -277,6 +277,24 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
       case 'XOR':
         e.value = a ^ b;
         break;
+      case 'SLL':
+        e.value = (a << (b & 31)) | 0;
+        break;
+      case 'SRL':
+        e.value = (a >>> (b & 31)) | 0;
+        break;
+      case 'SRA':
+        e.value = a >> (b & 31);
+        break;
+      case 'SLLI':
+        e.value = (a << ins.imm!) | 0;
+        break;
+      case 'SRLI':
+        e.value = (a >>> ins.imm!) | 0;
+        break;
+      case 'SRAI':
+        e.value = a >> ins.imm!;
+        break;
       case 'MUL':
         e.value = Math.imul(a, b);
         break;

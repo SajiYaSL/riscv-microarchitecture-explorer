@@ -1,6 +1,25 @@
 import {SIMULATION_LIMITS} from './limits';
 export type Op =
-  'ADD' | 'ADDI' | 'SUB' | 'AND' | 'OR' | 'XOR' | 'MUL' | 'LW' | 'SW' | 'BEQ' | 'BNE' | 'JAL' | 'JALR' | 'NOP';
+  | 'ADD'
+  | 'ADDI'
+  | 'SUB'
+  | 'AND'
+  | 'OR'
+  | 'XOR'
+  | 'SLL'
+  | 'SRL'
+  | 'SRA'
+  | 'SLLI'
+  | 'SRLI'
+  | 'SRAI'
+  | 'MUL'
+  | 'LW'
+  | 'SW'
+  | 'BEQ'
+  | 'BNE'
+  | 'JAL'
+  | 'JALR'
+  | 'NOP';
 export type Instruction = {
   pc: number;
   line: number;
@@ -13,7 +32,28 @@ export type Instruction = {
   target?: number;
 };
 export type Program = {instructions: Instruction[]; source: string};
-const ops = new Set(['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'MUL', 'LW', 'SW', 'BEQ', 'BNE', 'JAL', 'JALR', 'NOP']);
+const ops = new Set([
+  'ADD',
+  'ADDI',
+  'SUB',
+  'AND',
+  'OR',
+  'XOR',
+  'SLL',
+  'SRL',
+  'SRA',
+  'SLLI',
+  'SRLI',
+  'SRAI',
+  'MUL',
+  'LW',
+  'SW',
+  'BEQ',
+  'BNE',
+  'JAL',
+  'JALR',
+  'NOP',
+]);
 export const REGISTER_ALIASES: Record<string, number> = {
   zero: 0,
   ra: 1,
@@ -140,6 +180,12 @@ export function assemble(source: string): Program {
       AND: 3,
       OR: 3,
       XOR: 3,
+      SLL: 3,
+      SRL: 3,
+      SRA: 3,
+      SLLI: 3,
+      SRLI: 3,
+      SRAI: 3,
       MUL: 3,
       LW: 2,
       SW: 2,
@@ -151,10 +197,15 @@ export function assemble(source: string): Program {
     };
     if (operands.length !== arity[op])
       fail(line, mnemonicColumn, `${op} expects ${arity[op]} operand(s), got ${operands.length}`);
-    if (['ADD', 'SUB', 'AND', 'OR', 'XOR', 'MUL'].includes(op)) {
+    if (['ADD', 'SUB', 'AND', 'OR', 'XOR', 'SLL', 'SRL', 'SRA', 'MUL'].includes(op)) {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.rs1 = reg(operands[1], line, operandColumns[1]);
       ins.rs2 = reg(operands[2], line, operandColumns[2]);
+    } else if (op === 'SLLI' || op === 'SRLI' || op === 'SRAI') {
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      ins.rs1 = reg(operands[1], line, operandColumns[1]);
+      ins.imm = num(operands[2], line, operandColumns[2]);
+      if (ins.imm < 0 || ins.imm > 31) fail(line, operandColumns[2], 'shift amount must be 0–31');
     } else if (op === 'ADDI') {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.rs1 = reg(operands[1], line, operandColumns[1]);

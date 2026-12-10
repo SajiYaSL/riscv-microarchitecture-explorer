@@ -10,7 +10,8 @@ register aliases and expands `li`, `mv`, `j`, `ret`, and `nop` before fetch
 while retaining the original source text.
 
 ALU values are computed when entering EX and become available after their
-configured EX occupancy. EX/MEM and MEM/WB bypassing supplies operands to the
+configured EX occupancy. Register shifts use the low 5 bits of `rs2`;
+immediate shifts accept 0–31. SRL zero-fills and SRA sign-fills. EX/MEM and MEM/WB bypassing supplies operands to the
 next EX instruction, including store data and branch operands. The youngest
 matching producer wins; x0 is never a producer. An immediate load consumer
 holds IF/ID for one clock and inserts an EX bubble. Default MUL occupies EX
