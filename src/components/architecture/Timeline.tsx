@@ -237,13 +237,13 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
         </div>
       </div>
       {!compact && eventDetails && (
-        <section className={`timeline-explanation kind-${eventDetails.kind}`} aria-labelledby="timeline-event-title">
+        <section className={`timeline-explanation kind-${eventDetails.kind}`} aria-label={eventDetails.title}>
           <div className="timeline-explanation-head">
             <div>
               <span className="timeline-event-kicker">
                 Cycle {eventDetails.clock} · {eventDetails.kind}
               </span>
-              <h3 id="timeline-event-title">{eventDetails.title}</h3>
+              <h3>{eventDetails.title}</h3>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setEventFocus(null)}>
               Dismiss

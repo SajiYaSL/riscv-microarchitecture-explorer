@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 import {openWorkspace, downloadBytes} from './helpers';
 
 test('commands, trace filtering, exports, and saved experiments work together', async ({page}) => {
-  await openWorkspace(page, {experience: 'expert'});
+  await openWorkspace(page);
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox', {name: 'Search commands', exact: true}).fill('load register renaming');
   await page.keyboard.press('Enter');
@@ -27,7 +27,7 @@ test('commands, trace filtering, exports, and saved experiments work together', 
 });
 
 test('pinned comparisons preserve the configuration at capture time', async ({page}) => {
-  await openWorkspace(page, {experience: 'expert', route: '/performance'});
+  await openWorkspace(page, {route: '/performance'});
   await page.getByRole('textbox', {name: 'Run name', exact: true}).fill('Typical');
   await page.getByRole('button', {name: 'Pin this run', exact: true}).click();
   await page.getByRole('button', {name: 'Configure CPU', exact: true}).click();
@@ -44,7 +44,7 @@ test('pinned comparisons preserve the configuration at capture time', async ({pa
 });
 
 test('charts expose data and export self-contained SVG and real PNG files', async ({page}) => {
-  await openWorkspace(page, {experience: 'expert'});
+  await openWorkspace(page);
   await page.getByRole('button', {name: 'Finish', exact: true}).click();
   await page.getByRole('tab', {name: 'Performance', exact: true}).click();
   let promise = page.waitForEvent('download');

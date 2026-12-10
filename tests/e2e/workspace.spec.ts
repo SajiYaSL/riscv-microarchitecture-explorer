@@ -6,11 +6,11 @@ test('first-run choices and example execution work without a backend', async ({p
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await page.getByRole('radio', {name: /I’m learning/}).focus();
+  await page.getByRole('radio', {name: /Explain as I go/}).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('radio', {name: /I’m experienced/})).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', {name: /Just the essentials/})).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', {name: 'Start exploring', exact: true}).click();
-  await expect(page.getByRole('radio', {name: 'Expert', exact: true})).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('button', {name: 'Explanations', exact: true})).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.program-status')).toContainText('Assembled');
   await settle(page);
   const examples = Object.keys(EXAMPLES);
@@ -25,6 +25,43 @@ test('first-run choices and example execution work without a backend', async ({p
     await page.getByRole('link', {name: 'CPU Explorer', exact: true}).click();
   }
   expect(errors).toEqual([]);
+});
+
+test('explanations progressively disclose hints without hiding visualization tools', async ({page}) => {
+  await openWorkspace(page);
+  const tabs = [
+    'Datapath',
+    'Timeline',
+    'Reorder buffer',
+    'Rename',
+    'Scheduling',
+    'Memory queue',
+    'Performance',
+    'Trace',
+  ];
+  const expectAllTabs = async () => {
+    for (const name of tabs) await expect(page.getByRole('tab', {name: new RegExp(`^${name}( \\d+)?$`)})).toBeVisible();
+  };
+  await expectAllTabs();
+  await expect(page.locator('.lesson-card')).toHaveAttribute('open', '');
+  await expect(page.locator('.advanced-metrics')).not.toHaveAttribute('open', '');
+  await page.getByRole('button', {name: 'Explanations', exact: true}).click();
+  await expect(page.getByRole('button', {name: 'Explanations', exact: true})).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.lesson-card')).not.toHaveAttribute('open', '');
+  await expect(page.locator('.advanced-metrics')).toHaveAttribute('open', '');
+  await expect(page.getByText('Prediction accuracy')).toBeVisible();
+  await expectAllTabs();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('rvmx-settings-v2')!));
+  expect(saved).toMatchObject({explanations: false});
+  expect(saved).not.toHaveProperty('experience');
+  await page.reload();
+  await expect(page.getByRole('button', {name: 'Explanations', exact: true})).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.lesson-card')).not.toHaveAttribute('open', '');
+  await expectAllTabs();
+  await page.getByRole('button', {name: 'Explanations', exact: true}).click();
+  await expect(page.locator('.lesson-card')).toHaveAttribute('open', '');
+  await expect(page.locator('.advanced-metrics')).not.toHaveAttribute('open', '');
+  await expectAllTabs();
 });
 
 test('deep links restore cycle, tab, and instruction after reload', async ({page}) => {

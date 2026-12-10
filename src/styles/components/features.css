@@ -817,13 +817,10 @@
   color: var(--text-3);
   border-top: 1px solid var(--border-subtle);
 }
-[data-experience='expert'] .program-toolbar,
-[data-experience='expert'] .program-footer {
-  padding-block: var(--sp-2);
-}
-[data-experience='expert'] .panel-header {
-  min-height: 56px;
-  padding-block: var(--sp-3);
+.explanations-toggle[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  color: var(--accent);
 }
 @media (min-width: 760px) and (max-width: 1179px) {
   .saved-experiments-trigger span {

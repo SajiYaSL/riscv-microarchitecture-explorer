@@ -1,5 +1,5 @@
 import {CheckCircle2, Circle, Crosshair, FileCode2, Play, Sparkles, Terminal, WrapText} from 'lucide-react';
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {useSimulation} from '../../state/SimulationContext';
 import {simulationActions} from '../../state/simulationStore';
 import {notify, selectInstruction, useUI} from '../../state/uiStore';
@@ -15,7 +15,9 @@ export function ProgramPanel() {
   const {code, loadedSource, sample, validation, activeLines, sim, current, step} = useSimulation();
   const lives = useMemo(() => lifecycles(sim), [sim]);
   const {selected} = useUI();
-  const {experience} = useSettings();
+  const {explanations} = useSettings();
+  const [lessonOpen, setLessonOpen] = useState(explanations);
+  useEffect(() => setLessonOpen(explanations), [explanations]);
   const loaded = code === loadedSource;
   const selectedLine = lives.find(life => life.id === selected)?.ins.line;
   const inspectLine = (line: number) => {
@@ -29,13 +31,11 @@ export function ProgramPanel() {
     else notify('This line contains a comment or label. Select an instruction line.');
   };
   return (
-    <section className="panel program-panel" data-tour="editor" aria-labelledby="program-heading">
+    <section className="panel program-panel" data-tour="editor" aria-label="Assembly playground">
       <div className="panel-header">
         <div className="panel-heading-group">
           <FileCode2 size={18} />
-          <h2 id="program-heading" className="panel-title">
-            Assembly playground
-          </h2>
+          <h2 className="panel-title">Assembly playground</h2>
         </div>
         <span className="pill">RV32 + MUL</span>
       </div>
@@ -112,26 +112,24 @@ export function ProgramPanel() {
           </Button>
         </div>
       </div>
-      {experience === 'guided' && (
-        <details className="lesson-card" open>
-          <summary>
-            <Sparkles size={16} />
-            <span>What to watch</span>
-            <span className="lesson-name">{code === EXAMPLES[sample] ? sample : 'Your experiment'}</span>
-          </summary>
-          <div className="lesson-card-content">
-            <p>
-              {code === EXAMPLES[sample]
-                ? EXPLANATIONS[sample]
-                : 'Step through your program. Select a stage or an instruction to see what changes.'}
-            </p>
-            <Button variant="ghost" onClick={() => step(1)}>
-              <Play size={14} />
-              Step one cycle
-            </Button>
-          </div>
-        </details>
-      )}
+      <details className="lesson-card" open={lessonOpen} onToggle={event => setLessonOpen(event.currentTarget.open)}>
+        <summary>
+          <Sparkles size={16} />
+          <span>What to watch</span>
+          <span className="lesson-name">{code === EXAMPLES[sample] ? sample : 'Your experiment'}</span>
+        </summary>
+        <div className="lesson-card-content">
+          <p>
+            {code === EXAMPLES[sample]
+              ? EXPLANATIONS[sample]
+              : 'Step through your program. Select a stage or an instruction to see what changes.'}
+          </p>
+          <Button variant="ghost" onClick={() => step(1)}>
+            <Play size={14} />
+            Step one cycle
+          </Button>
+        </div>
+      </details>
     </section>
   );
 }

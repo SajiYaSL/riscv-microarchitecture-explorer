@@ -1,7 +1,6 @@
 import {lazy, Suspense, useState} from 'react';
 import {ArrowLeftRight, Columns2, Expand, Network, Table2} from 'lucide-react';
 import {useSimulation} from '../../state/SimulationContext';
-import {useSettings} from '../../state/settingsStore';
 import {uiStore, useUI, selectInstruction, type VisualizationTab} from '../../state/uiStore';
 import {InorderDiagram} from '../../components/architecture/InorderDiagram';
 import {
@@ -33,10 +32,9 @@ const labels: Record<VisualizationTab, string> = {
 export function Visualization() {
   const model = useSimulation();
   const {tab, selected, split} = useUI();
-  const {experience} = useSettings();
   const [fit, setFit] = useState(false),
     [textView, setTextView] = useState(false);
-  const available = availableTabs(model.mode, experience);
+  const available = availableTabs(model.mode);
   const current = available.includes(tab) ? tab : 'datapath';
   const render = (view: VisualizationTab) => {
     switch (view) {
@@ -98,12 +96,10 @@ export function Visualization() {
           <h2 className="panel-title">Inside the processor</h2>
         </div>
         <div className="visualization-actions">
-          {experience === 'expert' && (
-            <Button variant="ghost" size="sm" aria-pressed={split} onClick={() => uiStore.set({split: !split})}>
-              <Columns2 />
-              Split view
-            </Button>
-          )}
+          <Button variant="ghost" size="sm" aria-pressed={split} onClick={() => uiStore.set({split: !split})}>
+            <Columns2 />
+            Split view
+          </Button>
           <StatusPill status={model.status} />
           <span className="pill">Cycle {model.current}</span>
         </div>
@@ -118,13 +114,9 @@ export function Visualization() {
         }))}
         onChange={tab => uiStore.set({tab})}
       >
-        <div
-          className={
-            split && experience === 'expert' ? 'visualization-body split-visualizations' : 'visualization-body'
-          }
-        >
+        <div className={split ? 'visualization-body split-visualizations' : 'visualization-body'}>
           {render(current)}
-          {split && experience === 'expert' && render(current === 'timeline' ? 'datapath' : 'timeline')}
+          {split && render(current === 'timeline' ? 'datapath' : 'timeline')}
         </div>
       </Tabs>
       <CycleSummary />

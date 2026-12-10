@@ -36,7 +36,7 @@ See [components.md](components.md) for APIs, variants, and interaction contracts
 - Give each task one primary action. Use ghost buttons for supporting actions.
 - Use native inputs, buttons, and dialogs. Tab/radio groups provide arrow-key navigation without stepping the simulation.
 - Add an accessible name and tooltip to icon-only controls.
-- Keep explanations in Guided mode and make technical terms discoverable through glossary popovers.
+- Keep explanations available through the Explanations toggle and make technical terms discoverable through glossary popovers; never hide tools or tabs to simplify the interface.
 - Keep body text in sentence case. Use uppercase only for short instruction/stage labels.
 - Pair color with names, icons, changed-value dots, or status text.
 - Keep visualizations connected to actual snapshots; preserve architectural/speculative distinctions.

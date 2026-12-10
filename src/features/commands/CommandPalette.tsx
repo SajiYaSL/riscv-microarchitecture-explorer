@@ -3,7 +3,7 @@ import {ArrowDown, ArrowRight, ArrowUp, Search} from 'lucide-react';
 import {Dialog} from '../../components/ui/Dialog';
 import {useUI, uiStore} from '../../state/uiStore';
 import {simulationActions} from '../../state/simulationStore';
-import {settingsStore} from '../../state/settingsStore';
+import {settingsStore, useSettings} from '../../state/settingsStore';
 import {useSimulation} from '../../state/SimulationContext';
 import {EXAMPLES, type ExampleName} from '../../engine/programs';
 import {navigate} from '../../app/router';
@@ -13,6 +13,7 @@ import {exportRun} from '../experiments/export';
 export function CommandPalette() {
   const {dialog} = useUI();
   const model = useSimulation();
+  const {explanations} = useSettings();
   const [query, setQuery] = useState(''),
     [active, setActive] = useState(0);
   const id = useId();
@@ -72,12 +73,12 @@ export function CommandPalette() {
         section: 'Workspace',
         run: () => uiStore.set({dialog: 'experiments'}),
       },
-      ...(['guided', 'expert'] as const).map(experience => ({
-        id: experience,
-        label: `Switch to ${experience} mode`,
+      {
+        id: 'explanations',
+        label: explanations ? 'Turn off explanations' : 'Turn on explanations',
         section: 'Workspace',
-        run: () => settingsStore.set({experience}),
-      })),
+        run: () => settingsStore.set({explanations: !explanations}),
+      },
       ...(['dark', 'light', 'contrast'] as const).map(theme => ({
         id: theme,
         label: `Use ${theme === 'contrast' ? 'high-contrast' : theme} theme`,
@@ -123,7 +124,7 @@ export function CommandPalette() {
         run: () => uiStore.set({dialog: 'help'}),
       },
     ],
-    [model],
+    [model, explanations],
   );
   const results = filterCommands(commands, query);
   const safeActive = Math.min(active, Math.max(0, results.length - 1));

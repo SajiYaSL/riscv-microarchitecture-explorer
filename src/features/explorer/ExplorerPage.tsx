@@ -14,10 +14,12 @@ import {GlossaryTerm} from '../learn/GlossaryTerm';
 import {useMediaQuery} from '../../app/useMediaQuery';
 export default function ExplorerPage() {
   const model = useSimulation();
-  const {experience} = useSettings();
+  const {explanations} = useSettings();
   const mobile = useMediaQuery('(max-width:759px)');
   const [metricsOpen, setMetricsOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(!explanations);
   useEffect(() => setMetricsOpen(!mobile), [mobile]);
+  useEffect(() => setAdvancedOpen(!explanations), [explanations]);
   return (
     <>
       <div className="page-heading">
@@ -108,26 +110,34 @@ export default function ExplorerPage() {
                   detail="Discarded during recovery"
                 />
               </div>
-              {experience === 'expert' && model.ooo && (
-                <div className="expert-metric-row">
-                  <span>
-                    Prediction accuracy{' '}
-                    <strong>
-                      {model.ooo.resolvedBranches
-                        ? `${(100 * (1 - model.ooo.mispredictions / model.ooo.resolvedBranches)).toFixed(1)}%`
-                        : '—'}
-                    </strong>
-                  </span>
-                  <span>
-                    Recovery clocks <strong>{model.ooo.recoveryCycles}</strong>
-                  </span>
-                  <span>
-                    Issue queue{' '}
-                    <strong>
-                      {model.ooo.rob.filter(entry => entry.status === 'waiting').length} / {model.config.issueCapacity}
-                    </strong>
-                  </span>
-                </div>
+              {model.ooo && (
+                <details
+                  className="advanced-metrics"
+                  open={advancedOpen}
+                  onToggle={event => setAdvancedOpen(event.currentTarget.open)}
+                >
+                  <summary>Advanced metrics</summary>
+                  <div className="advanced-metric-row">
+                    <span>
+                      Prediction accuracy{' '}
+                      <strong>
+                        {model.ooo.resolvedBranches
+                          ? `${(100 * (1 - model.ooo.mispredictions / model.ooo.resolvedBranches)).toFixed(1)}%`
+                          : '—'}
+                      </strong>
+                    </span>
+                    <span>
+                      Recovery clocks <strong>{model.ooo.recoveryCycles}</strong>
+                    </span>
+                    <span>
+                      Issue queue{' '}
+                      <strong>
+                        {model.ooo.rob.filter(entry => entry.status === 'waiting').length} /{' '}
+                        {model.config.issueCapacity}
+                      </strong>
+                    </span>
+                  </div>
+                </details>
               )}
             </div>
           </details>

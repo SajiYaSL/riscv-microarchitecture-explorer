@@ -73,24 +73,29 @@ menus/sheets. Timeline event explanations are also covered by directed unit
 tests for load-use, multi-cycle MUL occupancy, misprediction, and faults.
 
 Axe scans cover three themes and all main views, lesson/glossary routes, active
-visualizations, and dialogs. Eight visual baselines cover dark/light Explorer
+visualizations, and dialogs. Firefox uses `aria-label` rather than
+`aria-labelledby` for named regions because the Playwright 1.65 Firefox build can
+crash its content process when axe reads labelled-by relationships. Eight visual baselines cover dark/light Explorer
 layouts at 360, 768, 1280, and 1440px, with additional breakpoint checks from
 320px to 1440px. Mobile checks also assert editor-to-visualization ordering,
 the collapsed Metrics disclosure, sticky tabs, bottom-bar scroll padding, and
-zero axe violations at 320, 390, and 760px. Baselines live in `tests/e2e/__screenshots__/`; public docs
+zero axe violations at 320, 390, and 760px. Progressive-disclosure checks keep
+all tabs visible, verify the lesson and advanced-metric disclosures, and confirm
+legacy Guided/Expert preferences migrate to the Explanations setting. Baselines live in `tests/e2e/__screenshots__/`; public docs
 screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **119 passed**, twelve files, including the original engine tests, editor support helpers, timeline event explanations, and performance breakdown helpers.
+- `npm test`: **121 passed**, thirteen files, including the original engine tests, editor support helpers, timeline event explanations, performance breakdown helpers, and settings migration.
 - `npm run build`: successful strict TypeScript and static Vite build.
 - Charts are dynamically split from the initial application bundle; the token-based Performance chart chunk is **4.9 KB gzip** after removing Recharts.
-- `npm run test:browser`: **156 passed** across Chromium, Firefox, and WebKit,
+- `npm run test:browser`: **159 passed** across Chromium, Firefox, and WebKit,
   including all eleven examples, UI workflows, keyboard completion, hover help,
   label jumps, line/column diagnostics, timeline stall/squash explanations,
   performance breakdowns, instruction latency, keyboard-readable chart samples,
-  mobile ordering/metrics disclosure/sticky tabs, accessibility scans, visual
-  baselines, and deep-link restoration; the
+  mobile ordering/metrics disclosure/sticky tabs, progressive explanations and
+  settings migration, accessibility scans, visual baselines, and deep-link
+  restoration; the
   workflow/accessibility subset passed on Firefox and WebKit.
 - `npm run check:ui` and `npm run check:bundle`: successful.
 - Local desktop production Lighthouse: **100 / 100 / 100** for Performance,

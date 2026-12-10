@@ -12,7 +12,7 @@ for (const theme of ['dark', 'light', 'contrast'] as const) {
     });
   }
   test(`axe: active tools and dialogs in ${theme}`, async ({page}) => {
-    await openWorkspace(page, {theme, experience: 'expert'});
+    await openWorkspace(page, {theme});
     for (let index = 0; index < 8; index++) await page.getByRole('button', {name: 'Next cycle', exact: true}).click();
     for (const tab of ['Timeline', 'Reorder buffer', 'Rename', 'Scheduling', 'Memory queue', 'Trace']) {
       await page.getByRole('tab', {name: new RegExp(`^${tab}( \\d+)?$`)}).click();

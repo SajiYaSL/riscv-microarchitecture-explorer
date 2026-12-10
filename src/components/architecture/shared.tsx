@@ -25,7 +25,7 @@ export function Panel({
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className={`panel ${className}`} aria-labelledby={`${id}-title`}>
+    <section className={`panel ${className}`} aria-label={title}>
       <div className="panel-header">
         <div>
           <h2 id={`${id}-title`} className="panel-title">

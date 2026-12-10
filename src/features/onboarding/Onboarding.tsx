@@ -35,19 +35,18 @@ const steps = [
   },
 ];
 export function Onboarding({route}: {route: Route}) {
-  const {welcomed, experience} = useSettings();
+  const {welcomed, explanations} = useSettings();
   const {tourStep} = useUI();
-  const experienceKey = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+  const explanationsKey = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const next =
-      event.key === 'Home' ? 'guided' : event.key === 'End' ? 'expert' : experience === 'guided' ? 'expert' : 'guided';
-    settingsStore.set({experience: next});
-    document.getElementById(`welcome-${next}`)?.focus();
+    const next = event.key === 'Home' ? true : event.key === 'End' ? false : !explanations;
+    settingsStore.set({explanations: next});
+    document.getElementById(`welcome-${next ? 'explain' : 'concise'}`)?.focus();
   };
   useEffect(() => {
-    document.documentElement.dataset.experience = experience;
-  }, [experience]);
+    document.documentElement.dataset.explanations = String(explanations);
+  }, [explanations]);
   const start = (paste = false) => {
     settingsStore.set({welcomed: true});
     navigate('/explorer');
@@ -84,30 +83,30 @@ export function Onboarding({route}: {route: Route}) {
           <span>In your hands.</span>
         </h2>
         <p>Turn a few lines of code into an understanding of how a processor works. Make this workspace yours.</p>
-        <div className="welcome-choices" role="radiogroup" aria-label="Choose your experience">
+        <div className="welcome-choices" role="radiogroup" aria-label="Choose how much guidance to show">
           <button
-            id="welcome-guided"
+            id="welcome-explain"
             role="radio"
-            tabIndex={experience === 'guided' ? 0 : -1}
-            onKeyDown={experienceKey}
-            aria-checked={experience === 'guided'}
-            onClick={() => settingsStore.set({experience: 'guided'})}
+            tabIndex={explanations ? 0 : -1}
+            onKeyDown={explanationsKey}
+            aria-checked={explanations}
+            onClick={() => settingsStore.set({explanations: true})}
           >
             <GraduationCap size={22} />
-            <strong>I’m learning</strong>
-            <span>Helpful explanations and a guided path.</span>
+            <strong>Explain as I go</strong>
+            <span>Keep the lesson card and advanced notes open.</span>
           </button>
           <button
-            id="welcome-expert"
+            id="welcome-concise"
             role="radio"
-            tabIndex={experience === 'expert' ? 0 : -1}
-            onKeyDown={experienceKey}
-            aria-checked={experience === 'expert'}
-            onClick={() => settingsStore.set({experience: 'expert'})}
+            tabIndex={explanations ? -1 : 0}
+            onKeyDown={explanationsKey}
+            aria-checked={!explanations}
+            onClick={() => settingsStore.set({explanations: false})}
           >
             <Cpu size={22} />
-            <strong>I’m experienced</strong>
-            <span>More tools, compact views, fewer hints.</span>
+            <strong>Just the essentials</strong>
+            <span>Collapse explanations; open anything when you need it.</span>
           </button>
         </div>
         <Button variant="primary" size="lg" onClick={() => start()}>

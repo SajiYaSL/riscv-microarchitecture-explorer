@@ -58,7 +58,7 @@
   .skeleton > div {
     animation: skeleton-pulse 1200ms var(--ease) infinite alternate;
   }
-  [data-experience='guided'] .execution-bar:has(.status-paused) .play-button {
+  [data-explanations='true'] .execution-bar:has(.status-paused) .play-button {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
   }
   @keyframes cycle-arrive {

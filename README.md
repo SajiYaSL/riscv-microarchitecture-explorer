@@ -9,7 +9,7 @@ RVMX is a browser-based RISC-V architecture lab for students and engineers. Writ
 ## UI v2
 
 - **A focused workspace:** fixed playback controls, visualization tabs, a synchronized inspector, and a configuration drawer with presets and a change preview.
-- **Guided or Expert:** explanations and a five-step tour for learning; denser tools, split views, and trace analysis for deeper inspection.
+- **Progressive explanations:** turn lesson notes and advanced metrics on or off; every visualization tab, split view, and trace tool stays available.
 - **Work that stays with you:** bookmarkable routes with cycle, tab, and instruction state, saved drafts and assembled source, local experiments/presets, and compressed share links that open paused.
 - **Learn by trying:** 13 short lessons with real-snapshot mini-processors, runnable examples, quizzes, saved progress, a searchable glossary, and assembly reference.
 - **Analysis tools:** command search, keyboard shortcuts, pinned-run comparisons, lightweight token-based SVG charts with data tables, CSV/JSON data, standalone SVG/PNG images, and copied run summaries.
@@ -27,7 +27,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Choose a Guided or Expert experience, select an example, and use **Assemble / load**. Step one cycle or press **Run**. Edits remain a draft until assembled; the previous program stays loaded while the draft has errors.
+Open the local URL printed by Vite. Choose whether to show explanations, select an example, and use **Assemble / load**. Step one cycle or press **Run**. Edits remain a draft until assembled; the previous program stays loaded while the draft has errors.
 
 **Configure CPU** opens the drawer. Small, Typical, and Wide presets are starting points. **Apply & restart** applies reviewed changes and resets both CPUs.
 
@@ -106,7 +106,7 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ```bash
 npm run lint              # ESLint (TypeScript + React hooks)
 npm run format:check      # Prettier formatting
-npm test                  # 119 unit tests across twelve files
+npm test                  # 121 unit tests across thirteen files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget

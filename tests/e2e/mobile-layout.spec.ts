@@ -52,9 +52,14 @@ test('visualization tabs stay sticky and clear the fixed bottom bars', async ({p
 });
 
 test('mobile explorer layouts pass axe without overflow', async ({page}) => {
-  for (const width of [320, 390, 760]) {
-    await page.setViewportSize({width, height: width < 760 ? 844 : 1000});
-    await openWorkspace(page);
+  await page.setViewportSize({width: 320, height: 844});
+  await openWorkspace(page);
+  for (const [width, height] of [
+    [320, 844],
+    [390, 844],
+    [760, 1000],
+  ] as const) {
+    await page.setViewportSize({width, height});
     await settle(page);
     await noPageOverflow(page);
     expect(

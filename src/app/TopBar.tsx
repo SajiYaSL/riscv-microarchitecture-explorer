@@ -1,4 +1,4 @@
-import {Activity, ChevronRight, CircleHelp, Command, FolderOpen, Menu, Moon, Share2, Sun} from 'lucide-react';
+import {Activity, ChevronRight, CircleHelp, Command, FolderOpen, Menu, Moon, Share2, Sparkles, Sun} from 'lucide-react';
 import {useState} from 'react';
 import type {Route} from './router';
 import {useTheme, type Theme} from '../theme/useTheme';
@@ -7,12 +7,11 @@ import {simulationStore} from '../state/simulationStore';
 import {encodeWorkspace} from '../state/share';
 import {uiStore, notify} from '../state/uiStore';
 import {Button} from '../components/ui/Button';
-import {SegmentedControl} from '../components/ui/SegmentedControl';
 import {Dialog} from '../components/ui/Dialog';
 
 export function TopBar({route}: {route: Route}) {
   const [theme, setTheme] = useTheme();
-  const {experience} = useSettings();
+  const {explanations} = useSettings();
   const [menu, setMenu] = useState(false);
   const title =
     route.view === 'performance' ? 'Performance Lab' : route.view === 'learn' ? 'Learning Center' : 'CPU Explorer';
@@ -39,15 +38,17 @@ export function TopBar({route}: {route: Route}) {
   };
   const controls = (
     <>
-      <SegmentedControl
-        label="Experience"
-        value={experience}
-        options={[
-          {value: 'guided', label: 'Guided'},
-          {value: 'expert', label: 'Expert'},
-        ]}
-        onChange={experience => settingsStore.set({experience})}
-      />
+      <Button
+        variant="ghost"
+        className="explanations-toggle"
+        aria-pressed={explanations}
+        aria-label="Explanations"
+        title={explanations ? 'Turn off explanations' : 'Turn on explanations'}
+        onClick={() => settingsStore.set({explanations: !explanations})}
+      >
+        <Sparkles />
+        <span>Explanations</span>
+      </Button>
       <label className="theme-select">
         {theme === 'light' ? <Sun size={17} /> : <Moon size={17} />}
         <span className="sr-only">Theme</span>

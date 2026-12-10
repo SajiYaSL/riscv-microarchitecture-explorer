@@ -3,13 +3,11 @@ import {useSimulation} from '../../state/SimulationContext';
 import {simulationActions} from '../../state/simulationStore';
 import {uiStore} from '../../state/uiStore';
 import {isEditable, shortcutAction} from './commands';
-import {useSettings} from '../../state/settingsStore';
 import {availableTabs} from '../explorer/visualizationTabs';
 import type {Route} from '../../app/router';
 
 export function useShortcuts(route: Route) {
   const model = useSimulation();
-  const {experience} = useSettings();
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
@@ -53,12 +51,12 @@ export function useShortcuts(route: Route) {
       if (action === 'reset') simulationActions.reset();
       if (action === 'finish') model.finish();
       if (action === 'nextTab' || action === 'previousTab') {
-        const tabs = availableTabs(model.mode, experience);
+        const tabs = availableTabs(model.mode);
         const index = Math.max(0, tabs.indexOf(uiStore.get().tab));
         uiStore.set({tab: tabs[(index + (action === 'nextTab' ? 1 : -1) + tabs.length) % tabs.length]});
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [model, route.view, experience]);
+  }, [model, route.view]);
 }

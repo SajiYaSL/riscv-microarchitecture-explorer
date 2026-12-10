@@ -47,7 +47,7 @@ export function Dialog({
       data-snap={snap}
       className={`modal modal-${kind} ${className}`}
       aria-modal="true"
-      aria-labelledby={titleId}
+      aria-label={title}
       aria-describedby={description ? descriptionId : undefined}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;

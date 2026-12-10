@@ -52,7 +52,13 @@ export function Tabs<T extends string>({
           </button>
         ))}
       </div>
-      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${value}`} tabIndex={0} className="tab-content">
+      <div
+        id={`${id}-panel`}
+        role="tabpanel"
+        aria-label={options.find(option => option.id === value)?.label ?? label}
+        tabIndex={0}
+        className="tab-content"
+      >
         {children}
       </div>
     </div>

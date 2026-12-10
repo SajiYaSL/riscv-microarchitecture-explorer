@@ -1,21 +1,21 @@
 import {expect, type Page, type Download} from '@playwright/test';
 export async function openWorkspace(
   page: Page,
-  options: {theme?: 'dark' | 'light' | 'contrast'; experience?: 'guided' | 'expert'; route?: string} = {},
+  options: {theme?: 'dark' | 'light' | 'contrast'; explanations?: boolean; route?: string} = {},
 ) {
   await page.addInitScript(
-    ({theme, experience}) => {
+    ({theme, explanations}) => {
       try {
         if (!localStorage.getItem('rvmx-settings-v2'))
           localStorage.setItem(
             'rvmx-settings-v2',
-            JSON.stringify({theme, experience, welcomed: true, lastRoute: '/explorer', completedLessons: []}),
+            JSON.stringify({theme, explanations, welcomed: true, lastRoute: '/explorer', completedLessons: []}),
           );
       } catch {
         /* Exercise the app even when persistence is unavailable. */
       }
     },
-    {theme: options.theme ?? 'dark', experience: options.experience ?? 'guided'},
+    {theme: options.theme ?? 'dark', explanations: options.explanations ?? true},
   );
   await page.goto(`/#${options.route ?? '/explorer'}`);
   await expect(page.locator('h1').first()).toBeVisible();
