@@ -22,6 +22,13 @@ export type Op =
   | 'LHU'
   | 'SB'
   | 'SH'
+  | 'CSRRW'
+  | 'CSRRS'
+  | 'CSRRC'
+  | 'CSRRWI'
+  | 'CSRRSI'
+  | 'CSRRCI'
+  | 'ECALL'
   | 'MUL'
   | 'LW'
   | 'SW'
@@ -39,6 +46,7 @@ export type Instruction = {
   rs1?: number;
   rs2?: number;
   imm?: number;
+  csr?: number;
   target?: number;
 };
 export type Program = {instructions: Instruction[]; source: string};
@@ -65,6 +73,13 @@ const ops = new Set([
   'LHU',
   'SB',
   'SH',
+  'CSRRW',
+  'CSRRS',
+  'CSRRC',
+  'CSRRWI',
+  'CSRRSI',
+  'CSRRCI',
+  'ECALL',
   'MUL',
   'LW',
   'SW',
@@ -223,6 +238,13 @@ export function assemble(source: string): Program {
       BNE: 3,
       JAL: 2,
       JALR: 2,
+      CSRRW: 3,
+      CSRRS: 3,
+      CSRRC: 3,
+      CSRRWI: 3,
+      CSRRSI: 3,
+      CSRRCI: 3,
+      ECALL: 0,
       NOP: 0,
     };
     if (operands.length !== arity[op])
@@ -302,6 +324,22 @@ export function assemble(source: string): Program {
       ins.imm = num(match![1], line, offset);
       ins.rs1 = reg(match![2], line, base);
       if (ins.imm < -2048 || ins.imm > 2047) fail(line, offset, 'JALR immediate must fit signed 12 bits');
+    } else if (op === 'CSRRW' || op === 'CSRRS' || op === 'CSRRC') {
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      ins.csr = num(operands[1], line, operandColumns[1]);
+      if (ins.csr < 0 || ins.csr > 0xfff)
+        fail(line, operandColumns[1], 'CSR must be a 12-bit unsigned value (0..4095)');
+      ins.rs1 = reg(operands[2], line, operandColumns[2]);
+    } else if (op === 'CSRRWI' || op === 'CSRRSI' || op === 'CSRRCI') {
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      ins.csr = num(operands[1], line, operandColumns[1]);
+      if (ins.csr < 0 || ins.csr > 0xfff)
+        fail(line, operandColumns[1], 'CSR must be a 12-bit unsigned value (0..4095)');
+      ins.imm = num(operands[2], line, operandColumns[2]);
+      if (ins.imm < 0 || ins.imm > 31)
+        fail(line, operandColumns[2], 'CSR immediate must be a 5-bit unsigned value (0..31)');
+    } else if (op === 'ECALL') {
+      // ECALL has no operands
     }
     return ins;
   });

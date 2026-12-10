@@ -14,6 +14,7 @@ export type Trace = {
   taken?: boolean;
   beforePC: number;
   afterPC: number;
+  csr?: number;
 };
 export type Scheduled = Trace & {
   fetch: number;
@@ -87,6 +88,7 @@ export function executeProgram(
 ): {trace: Trace[]; registers: number[]; memory: Map<number, number>; truncated: boolean; pc: number; fault?: string} {
   const regs = new Array<number>(32).fill(0),
     memory = new Map<number, number>(),
+    csrs = new Array<number>(4096).fill(0), // 12-bit CSR address space
     trace: Trace[] = [];
   let pc = 0;
   let fault: string | undefined;
@@ -220,6 +222,33 @@ export function executeProgram(
         next = ((a + (ins.imm ?? 0)) & ~1) >>> 0;
         taken = true;
         break;
+      case 'CSRRW':
+        value = csrs[ins.csr!];
+        csrs[ins.csr!] = a;
+        break;
+      case 'CSRRS':
+        value = csrs[ins.csr!];
+        csrs[ins.csr!] = csrs[ins.csr!] | a;
+        break;
+      case 'CSRRC':
+        value = csrs[ins.csr!];
+        csrs[ins.csr!] = csrs[ins.csr!] & ~a;
+        break;
+      case 'CSRRWI':
+        value = csrs[ins.csr!];
+        csrs[ins.csr!] = ins.imm!;
+        break;
+      case 'CSRRSI':
+        value = csrs[ins.csr!];
+        csrs[ins.csr!] = csrs[ins.csr!] | ins.imm!;
+        break;
+      case 'CSRRCI':
+        value = csrs[ins.csr!];
+        csrs[ins.csr!] = csrs[ins.csr!] & ~ins.imm!;
+        break;
+      case 'ECALL':
+        fault = 'ECALL';
+        break;
       case 'NOP':
         break;
     }
@@ -236,6 +265,7 @@ export function executeProgram(
       taken,
       beforePC: pc,
       afterPC: next,
+      csr: ins.csr,
     });
     pc = next;
   }

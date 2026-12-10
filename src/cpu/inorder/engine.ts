@@ -18,6 +18,7 @@ export type Snapshot = {
   fetchPC: number;
   pc: number;
   registers: number[];
+  csrs: number[]; // 12-bit CSR address space (4096 registers)
   memory: Map<number, number>;
   fetchLatch: Latch | null;
   ifid: Latch | null;
@@ -42,6 +43,7 @@ export function initialState(): Snapshot {
     fetchPC: 0,
     pc: 0,
     registers: Array<number>(32).fill(0),
+    csrs: Array<number>(4096).fill(0),
     memory: new Map(),
     fetchLatch: null,
     ifid: null,
@@ -67,6 +69,7 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
     ...old,
     cycle: old.cycle + 1,
     registers: [...old.registers],
+    csrs: [...(old.csrs ?? Array<number>(4096).fill(0))],
     memory: new Map(Array.from(old.memory.entries()).map(([k, v]) => [k >>> 0, v])),
     retired: old.retired,
     events: [],
@@ -128,14 +131,6 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
         const byteIdx = addr & 3;
         const mask = ~(0xff << (byteIdx * 8));
         const newWord = (word & mask) | ((mem.store! & 0xff) << (byteIdx * 8));
-        console.log('SB DEBUG:', {
-          addr,
-          wordAddr: addr & ~3,
-          byteIdx,
-          word: word.toString(16),
-          store: mem.store!.toString(16),
-          newWord: newWord.toString(16),
-        });
         s.memory.set((addr & ~3) >>> 0, newWord);
       } else if (mem.ins.op === 'SH') {
         if (mem.addr! % 2 !== 0) mem.fault = `Line ${mem.ins.line}: misaligned halfword store at ${mem.addr}`;
@@ -146,7 +141,6 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
           const halfIdx = (addr & 2) >> 1;
           const mask = ~(0xffff << (halfIdx * 16));
           const newWord = (word & mask) | ((mem.store! & 0xffff) << (halfIdx * 16));
-          console.log('SH EXEC:', {pc: mem.ins.pc, addr, wordAddr: wordAddr.toString(16)});
           s.memory.set(wordAddr >>> 0, newWord);
         }
       }
