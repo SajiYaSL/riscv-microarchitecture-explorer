@@ -115,7 +115,7 @@ export type OooSnapshot = {
 export const unitFor = (ins: Instruction): Unit =>
   ins.op === 'MUL'
     ? 'MUL'
-    : ins.op === 'LW' || ins.op === 'SW'
+    : ['LW', 'SW', 'LB', 'LBU', 'LH', 'LHU', 'SB', 'SH'].includes(ins.op)
       ? 'MEM'
       : ['BEQ', 'BNE', 'JAL', 'JALR'].includes(ins.op)
         ? 'BR'

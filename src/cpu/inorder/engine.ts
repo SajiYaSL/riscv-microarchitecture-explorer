@@ -67,7 +67,7 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
     ...old,
     cycle: old.cycle + 1,
     registers: [...old.registers],
-    memory: new Map(old.memory),
+    memory: new Map(Array.from(old.memory.entries()).map(([k, v]) => [k >>> 0, v])),
     retired: old.retired,
     events: [],
     fetchLatch: null,
@@ -82,7 +82,7 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
   if (wb) {
     const rd = destination(wb);
     if (rd !== undefined && wb.value !== undefined) s.registers[rd] = wb.value;
-    if (wb.store !== undefined && wb.addr !== undefined) s.memory.set(wb.addr, wb.store);
+    // Memory stores were already written in MEM stage; WB only updates registers.
     s.pc = wb.nextPC;
     s.retired = appendSnapshotArray(old.retired, {...wb});
     s.memwb = {...wb};
@@ -101,10 +101,16 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
       if (mem.ins.op === 'LW' || mem.ins.op === 'SW') {
         if (mem.addr! % 4 !== 0)
           mem.fault = `Line ${mem.ins.line}: misaligned word ${mem.ins.op === 'LW' ? 'load' : 'store'} at ${mem.addr}`;
-        else if (mem.ins.op === 'LW') mem.value = s.memory.get(mem.addr!) ?? 0;
+        else if (mem.ins.op === 'LW') mem.value = s.memory.get(mem.addr! >>> 0) ?? 0;
+        else if (mem.ins.op === 'SW') {
+          const addr = mem.addr!;
+          const wordAddr = addr & ~3;
+          const newWord = mem.store!;
+          s.memory.set(wordAddr >>> 0, newWord);
+        }
       } else if (mem.ins.op === 'LB' || mem.ins.op === 'LBU') {
         const addr = mem.addr!;
-        const word = s.memory.get(addr & ~3) ?? 0;
+        const word = s.memory.get((addr & ~3) >>> 0) ?? 0;
         const byte = (word >> ((addr & 3) * 8)) & 0xff;
         mem.value = mem.ins.op === 'LB' ? (byte << 24) >> 24 : byte;
       } else if (mem.ins.op === 'LH' || mem.ins.op === 'LHU') {
@@ -112,26 +118,36 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
           mem.fault = `Line ${mem.ins.line}: misaligned halfword ${mem.ins.op === 'LH' ? 'load' : 'load'} at ${mem.addr}`;
         else {
           const addr = mem.addr!;
-          const word = s.memory.get(addr & ~3) ?? 0;
+          const word = s.memory.get((addr & ~3) >>> 0) ?? 0;
           const half = (word >> ((addr & 2) * 8)) & 0xffff;
           mem.value = mem.ins.op === 'LH' ? (half << 16) >> 16 : half;
         }
       } else if (mem.ins.op === 'SB') {
         const addr = mem.addr!;
-        const word = s.memory.get(addr & ~3) ?? 0;
+        const word = s.memory.get((addr & ~3) >>> 0) ?? 0;
         const byteIdx = addr & 3;
         const mask = ~(0xff << (byteIdx * 8));
         const newWord = (word & mask) | ((mem.store! & 0xff) << (byteIdx * 8));
-        s.memory.set(addr & ~3, newWord);
+        console.log('SB DEBUG:', {
+          addr,
+          wordAddr: addr & ~3,
+          byteIdx,
+          word: word.toString(16),
+          store: mem.store!.toString(16),
+          newWord: newWord.toString(16),
+        });
+        s.memory.set((addr & ~3) >>> 0, newWord);
       } else if (mem.ins.op === 'SH') {
         if (mem.addr! % 2 !== 0) mem.fault = `Line ${mem.ins.line}: misaligned halfword store at ${mem.addr}`;
         else {
           const addr = mem.addr!;
-          const word = s.memory.get(addr & ~3) ?? 0;
+          const wordAddr = addr & ~3;
+          const word = s.memory.get(wordAddr) ?? 0;
           const halfIdx = (addr & 2) >> 1;
           const mask = ~(0xffff << (halfIdx * 16));
           const newWord = (word & mask) | ((mem.store! & 0xffff) << (halfIdx * 16));
-          s.memory.set(addr & ~3, newWord);
+          console.log('SH EXEC:', {pc: mem.ins.pc, addr, wordAddr: wordAddr.toString(16)});
+          s.memory.set(wordAddr >>> 0, newWord);
         }
       }
       if (mem.fault) {
@@ -270,8 +286,14 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
             break;
           case 'LW':
           case 'SW':
+          case 'LB':
+          case 'LBU':
+          case 'LH':
+          case 'LHU':
+          case 'SB':
+          case 'SH':
             l.addr = (a + ins.imm!) >>> 0;
-            if (ins.op === 'SW') l.store = b;
+            if (ins.op === 'SW' || ins.op === 'SB' || ins.op === 'SH') l.store = b;
             break;
           case 'BEQ':
             if (a === b) l.nextPC = ins.target!;
