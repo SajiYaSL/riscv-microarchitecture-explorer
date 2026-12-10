@@ -233,7 +233,7 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 - [x] Add CSR read/write in both in-order and OoO engines
 - [x] Update assembler, interpreter, and both engines for CSR instructions
 - [x] Add trap handling in pipeline: redirect to mtvec, save mepc/mcause/mtval
-- [ ] Add timer interrupt (mcycle/mcycleh, mip/mie)
+- [x] Add timer interrupt (mcycle/mcycleh, mip/mie)
 - Verify: CSR read/write, ecall trap, illegal instruction trap, timer interrupt
 - Implementation: Update docs, add tests, maintain 110 KB budget
 
@@ -277,3 +277,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-10 | M5.4 LUI/AUIPC              | done   | Added LUI (load upper immediate) and AUIPC (add upper immediate to PC) with 20-bit unsigned immediates; ALU path, editor help, differential verification; 139 unit and 159 browser tests pass; initial JS 103.8 KB gzip                                                                                         |
 | 2026-12-10 | M5.5 byte/half              | done   | Added LB/LBU/LH/LHU/SB/SH with alignment checks, sign/zero extension, MEM path; fixed in-order engine WB bug and unsigned address handling; 143 unit and 159 browser tests pass; initial JS 105.1 KB gzip                                                                                                       |
 | 2026-12-10 | M5.6 Trap/CSR (core)        | done   | Added CSR instructions (CSRRW/RS/RC/WI/RSI/RCI), ECALL trap, trap registers (mtvec/mepc/mcause/mtval/mstatus/mip/mie/mcycle/minstret), trap handling in simulator and in-order engine; 143 unit and 159 browser tests pass; initial JS 105.5 KB gzip                                                            |
+| 2026-12-10 | M5.6 Timer interrupt        | done   | Added timer interrupt (mcycle/mcycleh, mip/mie, MTIP/MTIE), interrupt pending/enable, timer interrupt handling in simulator and in-order engine; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                                                  |
