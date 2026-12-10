@@ -95,6 +95,13 @@ describe('assembler and ISA oracle', () => {
     expect(() => assemble('ADD x32,x1,x2')).toThrow(/invalid register/);
     expect(() => assemble('BEQ x1,x2,missing')).toThrow(/unknown branch label/);
   });
+  it('reports assembly errors with line and column', () => {
+    expect(() => assemble('ADD x32,x1,x2')).toThrow('Line 1, column 5: invalid register "x32"');
+    expect(() => assemble('ADDI x1,x0,4096')).toThrow('Line 1, column 12: ADDI immediate');
+    expect(() => assemble('BEQ x1,x2,missing')).toThrow('Line 1, column 11: unknown branch label');
+    expect(() => assemble('LW x1,0(x32)')).toThrow('Line 1, column 9: invalid register "x32"');
+    expect(() => assemble('loop: NOP\nloop: NOP')).toThrow('Line 2, column 1: duplicate label loop');
+  });
   it('supports unsigned bitwise and signed int results', () => {
     const t = executeProgram(assemble('ADDI x1,x0,-1\nADDI x2,x0,4\nAND x3,x1,x2\nXOR x4,x1,x2'));
     expect(t.registers[3]).toBe(4);

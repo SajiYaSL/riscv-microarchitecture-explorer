@@ -1,20 +1,11 @@
 import {useId, useMemo, useRef, useState, type ReactNode} from 'react';
-import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip as ChartTooltip,
-  CartesianGrid,
-  ResponsiveContainer,
-  Legend,
-} from 'recharts';
 import {Download, Table2} from 'lucide-react';
 import type {Simulation} from '../../engine/simulator';
 import type {Unit} from '../../cpu/ooo/engine';
 import {utilization} from '../../features/performance/metrics';
+import {CycleBreakdownPanel} from '../../features/performance/CycleBreakdown';
+import {InstructionLatencyPanel} from '../../features/performance/InstructionLatency';
+import {OccupancyChart, UnitOccupancyChart} from '../../features/performance/charts';
 export {utilization} from '../../features/performance/metrics';
 import {Panel} from './shared';
 import {Button} from '../ui/Button';
@@ -27,14 +18,14 @@ function ChartPanel({
   summary,
   data,
   columns,
-  children,
+  chart,
   name,
 }: {
   title: string;
   summary: string;
   data: Datum[];
   columns: {key: string; label: string}[];
-  children: ReactNode;
+  chart: (describedBy: string) => ReactNode;
   name: string;
 }) {
   const [table, setTable] = useState(false),
@@ -44,7 +35,7 @@ function ChartPanel({
   const pages = Math.max(1, Math.ceil(data.length / 20)),
     safePage = Math.min(page, pages - 1);
   const image = (format: 'svg' | 'png') => {
-    const svg = ref.current?.querySelector<SVGSVGElement>('.recharts-surface');
+    const svg = ref.current?.querySelector<SVGSVGElement>('.chart-svg');
     if (svg) void exportSVGImage(svg, name, format).catch(error => notify((error as Error).message));
   };
   return (
@@ -101,7 +92,7 @@ function ChartPanel({
         </>
       ) : (
         <div className="plot" ref={ref} role="group" aria-label={title} aria-describedby={id}>
-          {children}
+          {chart(id)}
         </div>
       )}
       <div className="chart-footer">
@@ -131,14 +122,6 @@ function ChartPanel({
     </Panel>
   );
 }
-const tooltipStyle = {
-  background: 'var(--bg-2)',
-  border: '1px solid var(--border-strong)',
-  borderRadius: 'var(--r-sm)',
-  color: 'var(--text-1)',
-  fontSize: 13,
-};
-const tick = {fill: 'var(--text-3)', fontSize: 12};
 export default function Performance({sim, cycle}: {sim: Simulation; cycle: number}) {
   const history = sim.oooSnapshots;
   const stride = Math.max(1, Math.ceil(cycle / 150));
@@ -168,6 +151,8 @@ export default function Performance({sim, cycle}: {sim: Simulation; cycle: numbe
   const occupancyTitle = history ? 'Queue occupancy' : 'Pipeline occupancy';
   return (
     <div className="compare-panels performance-charts">
+      <CycleBreakdownPanel sim={sim} />
+      <InstructionLatencyPanel sim={sim} />
       <ChartPanel
         title={occupancyTitle}
         name="rvmx-occupancy"
@@ -185,40 +170,22 @@ export default function Performance({sim, cycle}: {sim: Simulation; cycle: numbe
                 {key: 'Occupied', label: 'Occupied stages'},
               ]
         }
-      >
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} accessibilityLayer margin={{top: 8, right: 12, left: 0, bottom: 14}}>
-            <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" />
-            <XAxis
-              dataKey="cycle"
-              stroke="var(--text-3)"
-              tick={tick}
-              label={{value: 'Clock cycle', position: 'insideBottom', offset: -10, fill: 'var(--text-3)', fontSize: 12}}
-              height={40}
-            />
-            <YAxis allowDecimals={false} stroke="var(--text-3)" tick={tick} width={35} />
-            <ChartTooltip contentStyle={tooltipStyle} labelFormatter={label => `Cycle ${label}`} />
-            <Legend
-              formatter={value => (
-                <span className="chart-legend-label">
-                  {value === 'ROB' ? 'Reorder buffer' : value === 'IQ' ? 'Issue queue' : 'Occupied stages'}
-                </span>
-              )}
-            />
-            {(history ? ['ROB', 'IQ'] : ['Occupied']).map((key, index) => (
-              <Area
-                key={key}
-                dataKey={key}
-                stroke={index ? 'var(--stage-issue)' : 'var(--stage-rob)'}
-                fill={index ? 'var(--stage-issue)' : 'var(--stage-rob)'}
-                strokeWidth={2}
-                fillOpacity={0.14}
-                isAnimationActive={false}
-              />
-            ))}
-          </AreaChart>
-        </ResponsiveContainer>
-      </ChartPanel>
+        chart={describedBy => (
+          <OccupancyChart
+            data={data}
+            title={occupancyTitle}
+            describedBy={describedBy}
+            series={
+              history
+                ? [
+                    {key: 'ROB', label: 'Reorder buffer', className: 'chart-series-rob'},
+                    {key: 'IQ', label: 'Waiting issue queue', className: 'chart-series-iq'},
+                  ]
+                : [{key: 'Occupied', label: 'Occupied stages', className: 'chart-series-occupied'}]
+            }
+          />
+        )}
+      />
       <ChartPanel
         title="Execution-unit occupancy"
         name="rvmx-execution-units"
@@ -229,36 +196,10 @@ export default function Performance({sim, cycle}: {sim: Simulation; cycle: numbe
           {key: 'Busy', label: 'Busy (%)'},
           {key: 'Clocks', label: 'Busy clocks'},
         ]}
-      >
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={unitData} accessibilityLayer margin={{top: 8, right: 12, left: 0, bottom: 14}}>
-            <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" />
-            <XAxis
-              dataKey="unit"
-              stroke="var(--text-3)"
-              tick={tick}
-              label={{
-                value: 'Execution unit',
-                position: 'insideBottom',
-                offset: -10,
-                fill: 'var(--text-3)',
-                fontSize: 12,
-              }}
-              height={40}
-            />
-            <YAxis domain={[0, 100]} unit="%" stroke="var(--text-3)" tick={tick} width={45} />
-            <ChartTooltip contentStyle={tooltipStyle} />
-            <Bar
-              dataKey="Busy"
-              name="Busy"
-              unit="%"
-              fill="var(--stage-rob)"
-              radius={[4, 4, 0, 0]}
-              isAnimationActive={false}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </ChartPanel>
+        chart={describedBy => (
+          <UnitOccupancyChart data={unitData} title="Execution-unit occupancy" describedBy={describedBy} />
+        )}
+      />
     </div>
   );
 }

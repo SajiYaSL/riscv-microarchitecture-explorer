@@ -329,6 +329,15 @@
   margin-left: var(--sp-2);
   font-family: var(--font-mono);
 }
+.metrics-disclosure {
+  min-width: 0;
+}
+.metrics-disclosure > summary {
+  display: none;
+}
+.metrics-disclosure-body {
+  min-width: 0;
+}
 .compare-panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -462,7 +471,7 @@
   }
   .explorer-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'program' 'inspector' 'metrics' 'visualization';
+    grid-template-areas: 'program' 'visualization' 'metrics' 'inspector';
   }
   .inspector {
     position: static !important;
@@ -530,7 +539,7 @@
   }
   .explorer-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'program' 'inspector' 'metrics' 'visualization';
+    grid-template-areas: 'program' 'visualization' 'metrics' 'inspector';
     gap: var(--sp-4);
   }
   .kpi-strip {
@@ -542,6 +551,55 @@
   }
   .kpi-strip .stat strong {
     font-size: var(--fs-xl);
+  }
+  html {
+    scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom) + 104px);
+  }
+  .metrics-disclosure {
+    overflow: hidden;
+    background: var(--bg-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg);
+  }
+  .metrics-disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 52px;
+    padding: var(--sp-3) var(--sp-4);
+    color: var(--text-1);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    list-style: none;
+  }
+  .metrics-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .metrics-disclosure-preview {
+    margin-left: auto;
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+  }
+  .metrics-chevron {
+    color: var(--text-3);
+    transition: transform 160ms ease;
+  }
+  .metrics-disclosure[open] .metrics-chevron {
+    transform: rotate(180deg);
+  }
+  .metrics-disclosure-body {
+    padding: var(--sp-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .panel.visualization-panel {
+    overflow: visible;
+  }
+  .visualization-panel .tab-list {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    background: var(--bg-1);
+    box-shadow: 0 1px 0 var(--border-subtle);
   }
   .compare-panels {
     grid-template-columns: 1fr;

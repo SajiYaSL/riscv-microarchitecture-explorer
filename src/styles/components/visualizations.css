@@ -380,3 +380,227 @@
     height: 280px;
   }
 }
+.cycle-panel .chart-summary {
+  min-height: 0;
+  padding-bottom: var(--sp-4);
+}
+.cycle-breakdown {
+  display: grid;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-5) var(--sp-5);
+}
+.cycle-breakdown.compact {
+  padding: var(--sp-4) 0 0;
+}
+.cycle-breakdown-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.cycle-breakdown-head strong {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+.cycle-bar {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  background: var(--bg-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+}
+.cycle-breakdown.compact .cycle-bar {
+  height: 10px;
+}
+.cycle-segment {
+  display: block;
+  min-width: 2px;
+}
+.segment-execution {
+  background: var(--stage-retire);
+}
+.segment-fill {
+  background: var(--stage-fetch);
+}
+.segment-stall {
+  background: var(--stage-issue);
+}
+.segment-recovery {
+  background: var(--stage-squash);
+}
+.segment-idle {
+  background: var(--bg-3);
+}
+.cycle-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-2) var(--sp-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.cycle-legend li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.cycle-legend strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+.cycle-unit-busy {
+  padding-top: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.cycle-unit-busy ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  padding: 0;
+  margin: var(--sp-2) 0 0;
+  list-style: none;
+}
+.cycle-unit-busy li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--bg-3);
+  border-radius: var(--r-sm);
+}
+.cycle-unit-busy li strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+.latency-panel {
+  grid-column: 1 / -1;
+}
+.latency-longest {
+  padding: 0 var(--sp-5) var(--sp-4);
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.latency-longest strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+@media (max-width: 759px) {
+  .cycle-unit-busy ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.chart-host {
+  width: 100%;
+  height: 100%;
+}
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chart-svg:focus-visible {
+  border-radius: var(--r-sm);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.chart-grid-line {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+.chart-axis-line {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.chart-tick,
+.chart-axis-label,
+.chart-legend-text {
+  fill: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.chart-axis-label {
+  font-weight: 500;
+}
+.chart-legend-text {
+  fill: var(--text-2);
+}
+.chart-series-rob {
+  fill: var(--stage-rob);
+  stroke: var(--stage-rob);
+}
+.chart-series-iq {
+  fill: var(--stage-issue);
+  stroke: var(--stage-issue);
+}
+.chart-series-occupied {
+  fill: var(--stage-exec);
+  stroke: var(--stage-exec);
+}
+.chart-area {
+  fill-opacity: 0.14;
+  stroke: none;
+}
+.chart-line {
+  stroke-width: 2;
+}
+.chart-hit-area {
+  fill: transparent;
+  cursor: crosshair;
+}
+.chart-focus-line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.chart-focus-dot {
+  fill: var(--bg-1);
+  stroke-width: 2;
+}
+.chart-tooltip-box {
+  fill: var(--bg-2);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.chart-tooltip-text {
+  fill: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.chart-tooltip-muted {
+  fill: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.chart-bar-ALU {
+  fill: var(--stage-exec);
+}
+.chart-bar-MUL {
+  fill: var(--stage-issue);
+}
+.chart-bar-MEM {
+  fill: var(--stage-memory);
+}
+.chart-bar-BR {
+  fill: var(--stage-decode);
+}
+.chart-bar-active {
+  stroke: var(--text-1);
+  stroke-width: 2;
+}
+.chart-value-label {
+  fill: var(--text-2);
+  font-size: var(--fs-xs);
+}

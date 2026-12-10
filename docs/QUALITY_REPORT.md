@@ -1,15 +1,15 @@
 # UI v2 quality report
 
-Measured on 17 November 2026 using the production build on localhost. These measurements describe the website’s rendering and responsiveness.
+Production measurements were captured on 17 November 2026 using the production build on localhost; automated verification counts were refreshed on 10 December 2026. These measurements describe the website’s rendering and responsiveness.
 
 ## Automated verification
 
-- **105 Vitest tests pass** across nine files, including the original CPU/assembler suite and workspace/tool checks.
-- **114 Playwright tests pass** across Chromium, Firefox, and WebKit, including all 11 assembly examples, both independent engines, configuration validation, precise faults, saved drafts, deep-link restoration, share restoration, lessons, exports, comparisons, and mobile menu access. The 35-test workflow/accessibility subset runs on Firefox and WebKit (visual baselines stay Chromium-only).
+- **119 Vitest tests pass** across twelve files, including the original CPU/assembler suite, editor support helpers, timeline event explanations, performance breakdown helpers, and workspace/tool checks.
+- **156 Playwright tests pass** across Chromium, Firefox, and WebKit, including all 11 assembly examples, keyboard completion, hover help, label jumps, line/column diagnostics, timeline stall/squash explanations, performance breakdowns, instruction latency, keyboard-readable chart samples, mobile ordering/metrics disclosure/sticky tabs, both independent engines, configuration validation, precise faults, saved drafts, deep-link restoration, share restoration, lessons, exports, comparisons, and mobile menu access. The workflow/accessibility subset runs on Firefox and WebKit (visual baselines stay Chromium-only).
 - Axe scans cover dark, light, and high-contrast themes; all main views, lesson/glossary routes, active visualizations, and dialogs have **zero violations** for the selected WCAG 2.2 AA rule sets.
-- Eight visual baselines cover dark/light Explorer layouts at **360, 768, 1280, and 1440px**. Additional layout checks cover **320, 390, 720, 760, 1024, and 1180px**.
+- Eight visual baselines cover dark/light Explorer layouts at **360, 768, 1280, and 1440px**. Additional layout checks cover **320, 390, 720, 760, 1024, and 1180px**. Mobile checks verify editor-to-visualization ordering, the collapsed Metrics disclosure, sticky visualization tabs, bottom-bar scroll padding, and zero axe violations at **320, 390, and 760px**.
 - Keyboard tests cover tab/radio arrows, native Space activation, focus wrapping/return, reduced motion, and mobile sheet resizing. Separate gesture checks cover dragging the sheet between snap heights.
-- Source and CPU engines in `src/engine/` and `src/cpu/` have no changes from the original `main` branch.
+- The CPU engines remain independent of the interpreter and UI; assembler support changes are covered by unit tests and differential verification.
 
 ## Production measurements
 
@@ -20,6 +20,8 @@ Lighthouse 13.6.0, desktop preset, Chrome 157, initial welcome view at 1440 × 1
 | Performance    | ≥90    | **100** |
 | Accessibility  | ≥95    | **100** |
 | Best Practices | ≥95    | **100** |
+
+The token-based Performance chart chunk is **4.9 KB gzip**, down from **114.1 KB** after removing Recharts.
 
 First contentful paint and largest contentful paint were about **0.20 seconds**; total blocking time was **0 ms** and cumulative layout shift was **0.0002**.
 
@@ -40,9 +42,9 @@ Cold `/learn` startup no longer simulates either engine. Verification now runs o
 
 ## Bundle
 
-- Initial JavaScript: **about 97 KB gzip**, below the enforced 110 KB budget.
-- Global CSS: **12.5 KB gzip**.
-- Charts load separately: **113.2 KB gzip**.
+- Initial JavaScript: **about 103 KB gzip**, below the enforced 110 KB budget.
+- Global CSS: **13.7 KB gzip**.
+- Charts load separately: **4.9 KB gzip**.
 - Bundled font assets: Inter **48.3 KB** and JetBrains Mono **40.4 KB**.
 - Performance and Learning views load on demand. Timeline and trace rendering use bounded pages.
 

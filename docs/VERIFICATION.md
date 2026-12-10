@@ -59,31 +59,39 @@ remain committed; younger effects never become architectural.
 The user-supplied CPU verification program has a dedicated regression: the
 undefined `wrong_path` target is rejected, and the corrected program retires
 17 instructions with expected register values, memory[64] = 30 and final PC 76
-on both engines. The editor highlights assembly errors and states explicitly
-that the previously loaded program is still active.
+on both engines. The editor highlights assembly errors with line and column
+information, underlines the offending token, and states explicitly that the
+previously loaded program is still active.
 
 ## UI and real browser
 
 The Playwright suite exercises all eleven examples, independent comparison,
 configuration validation, precise fault display, stepping/replay, reload
 persistence, share links, blocked storage, learning/progress, exports, pinned
-runs, keyboard behavior, and mobile menus/sheets.
+runs, keyboard behavior, timeline stall/squash explanations, and mobile
+menus/sheets. Timeline event explanations are also covered by directed unit
+tests for load-use, multi-cycle MUL occupancy, misprediction, and faults.
 
 Axe scans cover three themes and all main views, lesson/glossary routes, active
 visualizations, and dialogs. Eight visual baselines cover dark/light Explorer
 layouts at 360, 768, 1280, and 1440px, with additional breakpoint checks from
-320px to 1440px. Baselines live in `tests/e2e/__screenshots__/`; public docs
+320px to 1440px. Mobile checks also assert editor-to-visualization ordering,
+the collapsed Metrics disclosure, sticky tabs, bottom-bar scroll padding, and
+zero axe violations at 320, 390, and 760px. Baselines live in `tests/e2e/__screenshots__/`; public docs
 screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **105 passed**, nine files, including the original engine tests.
+- `npm test`: **119 passed**, twelve files, including the original engine tests, editor support helpers, timeline event explanations, and performance breakdown helpers.
 - `npm run build`: successful strict TypeScript and static Vite build.
-- Charts are dynamically split from the initial application bundle.
-- `npm run test:browser`: **114 passed** across Chromium, Firefox, and WebKit,
-  including all eleven examples, UI workflows, accessibility scans, visual
-  baselines, and deep-link restoration; the 35-test workflow/accessibility
-  subset passed on Firefox and WebKit.
+- Charts are dynamically split from the initial application bundle; the token-based Performance chart chunk is **4.9 KB gzip** after removing Recharts.
+- `npm run test:browser`: **156 passed** across Chromium, Firefox, and WebKit,
+  including all eleven examples, UI workflows, keyboard completion, hover help,
+  label jumps, line/column diagnostics, timeline stall/squash explanations,
+  performance breakdowns, instruction latency, keyboard-readable chart samples,
+  mobile ordering/metrics disclosure/sticky tabs, accessibility scans, visual
+  baselines, and deep-link restoration; the
+  workflow/accessibility subset passed on Firefox and WebKit.
 - `npm run check:ui` and `npm run check:bundle`: successful.
 - Local desktop production Lighthouse: **100 / 100 / 100** for Performance,
   Accessibility, and Best Practices; see [quality report](QUALITY_REPORT.md).

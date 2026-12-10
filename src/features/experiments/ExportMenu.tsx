@@ -14,7 +14,7 @@ export function ExportMenu() {
       .catch(error => notify((error as Error).message));
   };
   const image = async (format: 'svg' | 'png') => {
-    const svg = document.querySelector<SVGSVGElement>('.visualization-body .architecture-diagram, .recharts-surface');
+    const svg = document.querySelector<SVGSVGElement>('.visualization-body .architecture-diagram, .chart-svg');
     if (!svg) {
       notify('Open a datapath or chart to export its image.');
       return;
@@ -24,7 +24,7 @@ export function ExportMenu() {
   };
   return (
     <details ref={ref} className="export-menu">
-      <summary>
+      <summary aria-label="Export">
         <Download size={16} />
         <span>Export</span>
         <ChevronDown size={14} />

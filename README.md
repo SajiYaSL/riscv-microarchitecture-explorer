@@ -12,7 +12,7 @@ RVMX is a browser-based RISC-V architecture lab for students and engineers. Writ
 - **Guided or Expert:** explanations and a five-step tour for learning; denser tools, split views, and trace analysis for deeper inspection.
 - **Work that stays with you:** bookmarkable routes with cycle, tab, and instruction state, saved drafts and assembled source, local experiments/presets, and compressed share links that open paused.
 - **Learn by trying:** 13 short lessons with real-snapshot mini-processors, runnable examples, quizzes, saved progress, a searchable glossary, and assembly reference.
-- **Analysis tools:** command search, keyboard shortcuts, pinned-run comparisons, CSV/JSON data, standalone SVG/PNG images, and copied run summaries.
+- **Analysis tools:** command search, keyboard shortcuts, pinned-run comparisons, lightweight token-based SVG charts with data tables, CSV/JSON data, standalone SVG/PNG images, and copied run summaries.
 - **Three themes:** Dark, Light, and High contrast, with bundled Inter and JetBrains Mono fonts.
 - **Mobile support:** labeled bottom navigation, 44px execution controls, a More sheet, and an inspector sheet with drag/keyboard resizing.
 
@@ -59,22 +59,24 @@ Stop a running development server before switching branches. Use `npm run dev` a
 | `/#/learn/:lessonId` | Concept, interactive mini-processor, runnable example, and quiz                                       |
 | `/#/learn/glossary`  | Searchable technical definitions                                                                      |
 
-Select an instruction in the editor gutter, diagram, buffer, trace, or timeline to open its inspector. A full-size **Inspect current source line** action is also available beside Assemble. Timeline cells select their clock as well as their instruction. The inspector distinguishes committed register/memory state from speculative rename/queue state.
+Select an instruction in the editor gutter, diagram, buffer, trace, or timeline to open its inspector. A full-size **Inspect current source line** action is also available beside Assemble. On small screens, the datapath or timeline follows the editor directly, visualization tabs stay visible while scrolling, and the KPI strip collapses behind a **Metrics** disclosure until opened. In the editor, Ctrl/Cmd+Space completes mnemonics, registers, and labels; hover or move the cursor for token help; and Ctrl/Cmd+Enter jumps to a label definition. Assembly errors report line and column and underline the offending token. Timeline cells select their clock as well as their instruction; stall, squash, and fault cells open a plain-language reason and highlight the producer/consumer chain. The inspector distinguishes committed register/memory state from speculative rename/queue state.
 
 ![Live datapath and inspector](docs/screenshots/datapath.png)
 
 ## Keyboard shortcuts
 
-| Key                | Action                                         |
-| ------------------ | ---------------------------------------------- |
-| Space              | Run / pause                                    |
-| → / ←              | Next / previous cycle                          |
-| R                  | Reset                                          |
-| F                  | Run to completion                              |
-| [ / ]              | Previous / next visualization tab              |
-| Ctrl / Command + K | Search commands, examples, views, and settings |
-| ?                  | Help and shortcuts                             |
-| Esc                | Close a dialog, popover, or tour               |
+| Key                    | Action                                         |
+| ---------------------- | ---------------------------------------------- |
+| Space                  | Run / pause                                    |
+| → / ←                  | Next / previous cycle                          |
+| R                      | Reset                                          |
+| F                      | Run to completion                              |
+| [ / ]                  | Previous / next visualization tab              |
+| Ctrl / Command + K     | Search commands, examples, views, and settings |
+| Ctrl / Command + Space | Complete instruction, register, or label       |
+| Ctrl / Command + Enter | Jump from a label reference to its definition  |
+| ?                      | Help and shortcuts                             |
+| Esc                    | Close a dialog, popover, or tour               |
 
 Shortcuts respect typing fields and native control behavior. Tab groups and mode controls use arrow keys; modal dialogs contain focus and restore it when closed. Mobile users can open commands and saved experiments from the workspace menu.
 
@@ -82,7 +84,7 @@ Shortcuts respect typing fields and native control behavior. Tab groups and mode
 
 **Export** offers run/trace JSON, timeline CSV/JSON, metrics CSV, an image of the visible diagram/chart, and a copied run summary. Charts also have individual SVG/PNG exports and a **View as table** toggle.
 
-Save named experiments from the sidebar or mobile menu, and import/export them as JSON. Save named CPU presets in the configuration drawer. In Performance Lab, pin up to five runs and compare preserved configurations/results with cycle, IPC, and stall deltas. Runs that fault or reach a safety limit are labeled accordingly.
+Save named experiments from the sidebar or mobile menu, and import/export them as JSON. Save named CPU presets in the configuration drawer. In Performance Lab, compare cycle breakdowns, unit-busy clocks, and per-instruction latency for both architectures. Pin up to five runs and compare preserved configurations/results with cycle, IPC, stall, breakdown, and unit deltas. Runs that fault or reach a safety limit are labeled accordingly.
 
 ## CPU model
 
@@ -104,7 +106,7 @@ Only execution latencies apply to in-order. Out-of-order capacities and widths a
 ```bash
 npm run lint              # ESLint (TypeScript + React hooks)
 npm run format:check      # Prettier formatting
-npm test                  # 105 unit tests across nine files
+npm test                  # 119 unit tests across twelve files
 npm run check:ui          # tokens, text size, removed legacy selectors
 npm run build             # strict TypeScript + production build
 npm run check:bundle      # initial JavaScript gzip budget
@@ -116,7 +118,7 @@ npm run test:visual       # reviewed screenshot baselines
 
 Workflow and accessibility checks run on Chromium, Firefox, and WebKit. Visual baselines are Chromium-only because font rendering differs between browsers; they use the matching Chromium revision installed by Playwright, including in CI. Set `CHROME_BIN` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use another compatible Chromium executable for workflow/accessibility checks. Review baseline changes before running `npm run test:visual -- --update-snapshots`.
 
-The measured desktop production build scored **100 Performance / 100 Accessibility / 100 Best Practices** in Lighthouse. Initial JavaScript is **about 97 KB gzip**. See [quality results and methodology](docs/QUALITY_REPORT.md).
+The measured desktop production build scored **100 Performance / 100 Accessibility / 100 Best Practices** in Lighthouse. Initial JavaScript is **about 103 KB gzip**. See [quality results and methodology](docs/QUALITY_REPORT.md).
 
 ## Accessibility
 

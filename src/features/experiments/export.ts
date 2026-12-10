@@ -1,9 +1,32 @@
 import type {Simulation} from '../../engine/simulator';
 import type {CPUConfig} from '../../cpu/ooo/engine';
 import {lifecycles} from '../explorer/lifecycles';
-import {utilization} from '../performance/metrics';
+import {cycleBreakdown, utilization, type CycleBreakdown} from '../performance/metrics';
 
-export function runSummary(sim: Simulation) {
+export type RunSummary = {
+  architecture: Simulation['mode'];
+  cycles: number;
+  retired: number;
+  ipc: number;
+  cpi: number;
+  stalls: number;
+  squashed: number;
+  branchesResolved: number | null;
+  mispredictions: number | null;
+  predictionAccuracy: number | null;
+  recoveryClocks: number | null;
+  peakROB: number | null;
+  peakIssueQueue: number | null;
+  aluBusyClocks: number;
+  multiplyBusyClocks: number;
+  memoryBusyClocks: number;
+  branchBusyClocks: number;
+  truncated: boolean;
+  fault: string | null;
+  breakdown?: CycleBreakdown;
+};
+
+export function runSummary(sim: Simulation): RunSummary {
   const last = sim.oooSnapshots?.at(-1),
     busy = utilization(sim, sim.totalCycles);
   return {
@@ -31,6 +54,7 @@ export function runSummary(sim: Simulation) {
     multiplyBusyClocks: busy.MUL,
     memoryBusyClocks: busy.MEM,
     branchBusyClocks: busy.BR,
+    breakdown: cycleBreakdown(sim),
     truncated: sim.truncated,
     fault: sim.fault ?? null,
   };

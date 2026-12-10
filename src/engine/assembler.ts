@@ -13,7 +13,7 @@ export type Instruction = {
 };
 export type Program = {instructions: Instruction[]; source: string};
 const ops = new Set(['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'MUL', 'LW', 'SW', 'BEQ', 'BNE', 'JAL', 'NOP']);
-const aliases: Record<string, number> = {
+export const REGISTER_ALIASES: Record<string, number> = {
   zero: 0,
   ra: 1,
   sp: 2,
@@ -48,67 +48,91 @@ const aliases: Record<string, number> = {
   t5: 30,
   t6: 31,
 };
-const reg = (s: string, line: number) => {
-  const name = s.trim().toLowerCase();
-  const m = /^x(\d+)$/.exec(name);
-  if (m && Number(m[1]) <= 31) return Number(m[1]);
-  if (Object.hasOwn(aliases, name)) return aliases[name];
-  throw Error(`Line ${line}: invalid register "${s}" (expected x0–x31 or an ABI alias)`);
+const fail = (line: number, column: number, message: string): never => {
+  throw Error(`Line ${line}, column ${column}: ${message}`);
 };
-const num = (s: string, line: number) => {
-  if (!/^-?(?:0x[0-9a-f]+|\d+)$/i.test(s)) throw Error(`Line ${line}: invalid immediate "${s}"`);
+const reg = (s: string, line: number, column: number) => {
+  const name = s.trim().toLowerCase();
+  const match = /^x(\d+)$/.exec(name);
+  if (match && Number(match[1]) <= 31) return Number(match[1]);
+  if (Object.hasOwn(REGISTER_ALIASES, name)) return REGISTER_ALIASES[name];
+  return fail(line, column, `invalid register "${s}" (expected x0–x31 or an ABI alias)`);
+};
+const num = (s: string, line: number, column: number) => {
+  if (!/^-?(?:0x[0-9a-f]+|\d+)$/i.test(s)) return fail(line, column, `invalid immediate "${s}"`);
   const value = s.startsWith('-') ? -Number(s.slice(1)) : Number(s);
-  if (!Number.isSafeInteger(value)) throw Error(`Line ${line}: immediate out of range`);
+  if (!Number.isSafeInteger(value)) return fail(line, column, 'immediate out of range');
   return value;
 };
 export function assemble(source: string): Program {
   const lines = source.split('\n'),
     labels = new Map<string, number>(),
-    tokens: {line: number; text: string; pc: number}[] = [];
+    tokens: {line: number; text: string; pc: number; start: number}[] = [];
   for (let i = 0; i < lines.length; i++) {
-    let text = lines[i].replace(/[#;].*$/, '').trim();
+    const withoutComment = lines[i].replace(/[#;].*$/, '');
+    let start = 0,
+      text = withoutComment;
     while (true) {
-      const m = /^([a-zA-Z_]\w*):\s*/.exec(text);
-      if (!m) break;
-      if (labels.has(m[1])) throw Error(`Line ${i + 1}: duplicate label ${m[1]}`);
-      labels.set(m[1], tokens.length * 4);
-      text = text.slice(m[0].length).trim();
+      const match = /^([A-Za-z_]\w*):/.exec(text.slice(start));
+      if (!match) break;
+      if (labels.has(match[1])) fail(i + 1, start + match.index + 1, `duplicate label ${match[1]}`);
+      labels.set(match[1], tokens.length * 4);
+      start += match[0].length;
+      while (/\s/.test(text[start] ?? '')) start++;
     }
-    if (text) tokens.push({line: i + 1, text, pc: tokens.length * 4});
+    text = text.slice(start).trim();
+    if (!text) continue;
+    const tokenStart = withoutComment.indexOf(text, start);
+    tokens.push({line: i + 1, text, pc: tokens.length * 4, start: tokenStart});
   }
   if (tokens.length > SIMULATION_LIMITS.staticInstructions)
     throw Error(`Program too long: maximum ${SIMULATION_LIMITS.staticInstructions} static instructions`);
   if (!tokens.length) throw Error('Enter at least one RISC-V instruction');
-  const instructions: Instruction[] = tokens.map(({line, text, pc}) => {
-    const [mnemonic, ...args] = text.trim().replace(/,/g, ' ').split(/\s+/);
+  const instructions: Instruction[] = tokens.map(({line, text, pc, start}) => {
+    const parts = [...text.matchAll(/[^\s,]+/g)].map(match => ({text: match[0], start: match.index ?? 0}));
+    const mnemonic = parts[0]?.text ?? '';
+    const args = parts.slice(1);
+    const argColumns = args.map(arg => start + arg.start + 1);
+    const mnemonicColumn = start + (parts[0]?.start ?? 0) + 1;
     const name = mnemonic.toLowerCase();
     const pseudoArity: Record<string, number> = {li: 2, mv: 2, j: 1, ret: 0, nop: 0};
-    const pseudo = Object.hasOwn(pseudoArity, name);
-    if (pseudo && args.length !== pseudoArity[name])
-      throw Error(
-        `Line ${line}: ${mnemonic.toUpperCase()} expects ${pseudoArity[name]} operand(s), got ${args.length}`,
+    if (Object.hasOwn(pseudoArity, name) && args.length !== pseudoArity[name])
+      fail(
+        line,
+        mnemonicColumn,
+        `${mnemonic.toUpperCase()} expects ${pseudoArity[name]} operand(s), got ${args.length}`,
       );
     let op: Op;
-    let operands = args;
+    let operands: string[];
+    let operandColumns: number[];
     let indirectReturn = false;
     if (name === 'li') {
       op = 'ADDI';
-      operands = [args[0], 'x0', args[1]];
+      operands = [args[0]?.text ?? '', 'x0', args[1]?.text ?? ''];
+      operandColumns = [argColumns[0] ?? mnemonicColumn, mnemonicColumn, argColumns[1] ?? mnemonicColumn];
     } else if (name === 'mv') {
       op = 'ADD';
-      operands = [args[0], args[1], 'x0'];
+      operands = [args[0]?.text ?? '', args[1]?.text ?? '', 'x0'];
+      operandColumns = [argColumns[0] ?? mnemonicColumn, argColumns[1] ?? mnemonicColumn, mnemonicColumn];
     } else if (name === 'j') {
       op = 'JAL';
-      operands = ['x0', args[0]];
+      operands = ['x0', args[0]?.text ?? ''];
+      operandColumns = [mnemonicColumn, argColumns[0] ?? mnemonicColumn];
     } else if (name === 'ret') {
       op = 'JAL';
       operands = ['x0', 'x1'];
+      operandColumns = [mnemonicColumn, mnemonicColumn];
       indirectReturn = true;
     } else if (name === 'nop') {
       op = 'NOP';
       operands = [];
-    } else op = mnemonic.toUpperCase() as Op;
-    if (!ops.has(op)) throw Error(`Line ${line}: unsupported instruction ${mnemonic}`);
+      operandColumns = [];
+    } else {
+      op = mnemonic.toUpperCase() as Op;
+      operands = args.map(arg => arg.text);
+      operandColumns = argColumns;
+    }
+    if (!ops.has(op)) return fail(line, mnemonicColumn, `unsupported instruction ${mnemonic}`);
     const ins: Instruction = {line, text, pc, op};
     const arity: Record<Op, number> = {
       ADD: 3,
@@ -126,42 +150,48 @@ export function assemble(source: string): Program {
       NOP: 0,
     };
     if (operands.length !== arity[op])
-      throw Error(`Line ${line}: ${op} expects ${arity[op]} operand(s), got ${operands.length}`);
+      fail(line, mnemonicColumn, `${op} expects ${arity[op]} operand(s), got ${operands.length}`);
     if (['ADD', 'SUB', 'AND', 'OR', 'XOR', 'MUL'].includes(op)) {
-      ins.rd = reg(operands[0], line);
-      ins.rs1 = reg(operands[1], line);
-      ins.rs2 = reg(operands[2], line);
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      ins.rs1 = reg(operands[1], line, operandColumns[1]);
+      ins.rs2 = reg(operands[2], line, operandColumns[2]);
     } else if (op === 'ADDI') {
-      ins.rd = reg(operands[0], line);
-      ins.rs1 = reg(operands[1], line);
-      ins.imm = num(operands[2], line);
-      if (ins.imm < -2048 || ins.imm > 2047) throw Error(`Line ${line}: ADDI immediate must fit signed 12 bits`);
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      ins.rs1 = reg(operands[1], line, operandColumns[1]);
+      ins.imm = num(operands[2], line, operandColumns[2]);
+      if (ins.imm < -2048 || ins.imm > 2047) fail(line, operandColumns[2], 'ADDI immediate must fit signed 12 bits');
     } else if (op === 'LW' || op === 'SW') {
-      const m = /^(-?(?:0x[\da-f]+|\d+))\(([a-z0-9_]+)\)$/i.exec(operands[1]);
-      if (!m) throw Error(`Line ${line}: memory operand must look like 0(x1)`);
-      if (op === 'LW') ins.rd = reg(operands[0], line);
-      else ins.rs2 = reg(operands[0], line);
-      ins.imm = num(m[1], line);
-      ins.rs1 = reg(m[2], line);
-      if (ins.imm < -2048 || ins.imm > 2047) throw Error(`Line ${line}: memory offset must fit signed 12 bits`);
+      const match = /^(-?(?:0x[\da-f]+|\d+))\(([a-z0-9_]+)\)$/i.exec(operands[1]);
+      if (!match) fail(line, operandColumns[1], 'memory operand must look like 0(x1)');
+      const base = operandColumns[1] + operands[1].indexOf(match![2]);
+      const offset = operandColumns[1] + operands[1].indexOf(match![1]);
+      if (op === 'LW') ins.rd = reg(operands[0], line, operandColumns[0]);
+      else ins.rs2 = reg(operands[0], line, operandColumns[0]);
+      ins.imm = num(match![1], line, offset);
+      ins.rs1 = reg(match![2], line, base);
+      if (ins.imm < -2048 || ins.imm > 2047) fail(line, offset, 'memory offset must fit signed 12 bits');
     } else if (op === 'BEQ' || op === 'BNE') {
-      ins.rs1 = reg(operands[0], line);
-      ins.rs2 = reg(operands[1], line);
+      ins.rs1 = reg(operands[0], line, operandColumns[0]);
+      ins.rs2 = reg(operands[1], line, operandColumns[1]);
       ins.target = labels.get(operands[2]);
       if (ins.target === undefined)
-        throw Error(
-          `Line ${line}: unknown branch label "${operands[2]}". Define ${operands[2]}: or use an existing label.`,
+        fail(
+          line,
+          operandColumns[2],
+          `unknown branch label "${operands[2]}". Define ${operands[2]}: or use an existing label.`,
         );
     } else if (op === 'JAL') {
-      ins.rd = reg(operands[0], line);
+      ins.rd = reg(operands[0], line, operandColumns[0]);
       if (indirectReturn) {
-        ins.rs1 = reg(operands[1], line);
+        ins.rs1 = reg(operands[1], line, operandColumns[1]);
         ins.imm = 0;
       } else {
         ins.target = labels.get(operands[1]);
         if (ins.target === undefined)
-          throw Error(
-            `Line ${line}: unknown jump label "${operands[1]}". Define ${operands[1]}: or use an existing label.`,
+          fail(
+            line,
+            operandColumns[1],
+            `unknown jump label "${operands[1]}". Define ${operands[1]}: or use an existing label.`,
           );
       }
     }

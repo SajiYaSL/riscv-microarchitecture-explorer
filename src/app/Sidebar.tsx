@@ -85,7 +85,7 @@ export function Sidebar({route}: {route: Route}) {
         </Button>
       </div>
       <div className="side-bottom">
-        <Button variant="ghost" onClick={() => uiStore.set({dialog: 'commands'})}>
+        <Button variant="ghost" aria-label="Command menu" onClick={() => uiStore.set({dialog: 'commands'})}>
           <Command size={16} />
           <span>Command menu</span>
           <kbd>⌘ K</kbd>

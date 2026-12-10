@@ -64,6 +64,10 @@
 .comment {
   color: var(--text-3);
 }
+.error-token {
+  text-decoration: underline wavy var(--danger);
+  text-underline-offset: 4px;
+}
 .executing-line {
   background: var(--accent-soft);
   box-shadow: inset 2px 0 var(--accent);
@@ -80,4 +84,46 @@
 }
 .assembly-validation small {
   font-size: var(--fs-xs);
+}
+
+.assembly-completions {
+  position: absolute;
+  z-index: 3;
+  left: var(--sp-4);
+  bottom: var(--sp-3);
+  min-width: 260px;
+  max-height: 180px;
+  margin: 0;
+  padding: var(--sp-1);
+  overflow: auto;
+  list-style: none;
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-1);
+}
+.assembly-completions li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.assembly-completions li.active,
+.assembly-completions li:hover {
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+.assembly-help {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: var(--sp-2) var(--sp-4);
+  background: color-mix(in srgb, var(--bg-0) 88%, transparent);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  pointer-events: none;
 }

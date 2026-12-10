@@ -108,39 +108,44 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ### M2.2 Editor intelligence
 
-- [ ] Add completion for mnemonics, registers/aliases, and labels.
-- [ ] Add hover help backed by the glossary/reference.
-- [ ] Make label references jump to their definition; report errors with line
+- [x] Add completion for mnemonics, registers/aliases, and labels.
+- [x] Add hover help backed by the glossary/reference.
+- [x] Make label references jump to their definition; report errors with line
       and column.
-- [ ] Prefer CodeMirror 6 if the bundle impact is acceptable; otherwise build a
+- [x] Prefer CodeMirror 6 if the bundle impact is acceptable; otherwise build a
       small completion layer over the existing textarea. Re-check the 110 KB budget.
 - Verify: keyboard-only completion works; no color literals; bundle gate passes.
+- Implementation: CodeMirror 6 exceeds the remaining initial-budget headroom;
+  extend the existing textarea and highlighting layer instead.
+  - [x] M2.2a Shared token/help data, completion, and hover/cursor help.
+  - [x] M2.2b Label jump and line/column diagnostics.
+  - [x] M2.2c Browser coverage, docs, and final bundle check.
 
 ## Phase 3 - Teaching and analysis
 
 ### M3.1 Explain stalls on the timeline
 
-- [ ] Clicking a stall/squash/fault cell opens a plain-language reason plus the
+- [x] Clicking a stall/squash/fault cell opens a plain-language reason plus the
       producer/consumer instructions involved.
-- [ ] Highlight the dependency chain in the datapath or lifecycle row.
-- [ ] Keep the existing text alternative and keyboard behavior.
+- [x] Highlight the dependency chain in the datapath or lifecycle row.
+- [x] Keep the existing text alternative and keyboard behavior.
 - Verify: directed examples for load-use, MUL occupancy, and misprediction.
 
 ### M3.2 "Where the cycles went" in Performance Lab
 
-- [ ] Add a cycle breakdown (fill/drain, interlock, recovery, unit occupancy) per
+- [x] Add a cycle breakdown (fill/drain, interlock, recovery, unit occupancy) per
       architecture.
-- [ ] Add per-instruction latency contribution for the selected run.
-- [ ] Extend pinned-run comparison with the same breakdown.
+- [x] Add per-instruction latency contribution for the selected run.
+- [x] Extend pinned-run comparison with the same breakdown.
 - Verify: numbers derive from snapshots only; docs in
   `docs/PERFORMANCE_METRICS.md` updated.
 
 ### M3.3 Lighter charts
 
-- [ ] Replace Recharts with small token-based SVG charts for occupancy and unit
+- [x] Replace Recharts with small token-based SVG charts for occupancy and unit
       utilization.
-- [ ] Keep chart data tables, SVG/PNG export, and keyboard access.
-- [ ] Remove the Recharts dynamic chunk if fully replaced.
+- [x] Keep chart data tables, SVG/PNG export, and keyboard access.
+- [x] Remove the Recharts dynamic chunk if fully replaced.
 - Verify: `check:bundle` shows the expected reduction; visual tests updated only
   after review.
 
@@ -148,11 +153,14 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ### M4.1 Mobile reachability
 
-- [ ] Put the datapath/timeline immediately after the editor on small screens.
-- [ ] Collapse the KPI strip behind a "Metrics" disclosure.
-- [ ] Make visualization tabs sticky and use `scroll-padding-bottom` so the
+- [x] Put the datapath/timeline immediately after the editor on small screens.
+- [x] Collapse the KPI strip behind a "Metrics" disclosure.
+- [x] Make visualization tabs sticky and use `scroll-padding-bottom` so the
       fixed playback bar and nav never cover content.
 - Verify: layouts at 320, 390, 760 px; no overflow; axe pass.
+- Implementation: the one-column grid orders program, visualization, metrics,
+  then inspector; native `<details>` collapses metrics below 760px; mobile tabs
+  stick while scrolling; and mobile accessibility scans pass at all three widths.
 
 ### M4.2 Replace Guided/Expert with progressive disclosure
 
@@ -183,13 +191,18 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ## Status log
 
-| Date       | Milestone             | Result | Notes                                                                                                                                                                                          |
-| ---------- | --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-09 | Plan created          | n/a    | From UI/UX audit                                                                                                                                                                               |
-| 2026-12-09 | M0.1 docs drift       | done   | Updated IN_ORDER, ARCHITECTURE, ARCHITECTURE_UPGRADE_PLAN, AGENTS; grep confirms no stale limits                                                                                               |
-| 2026-12-09 | M0.2 lint/format      | done   | ESLint 9 + Prettier added and wired to CI; tree formatted; docs counts updated (98 unit, 43 browser); full gate passed                                                                         |
-| 2026-12-09 | M0.3 browser coverage | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added                                                                  |
-| 2026-12-09 | M1.1 lazy simulation  | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms |
-| 2026-12-09 | M1.2 deep links       | done   | Hash encodes cycle/tab/instruction; load/hashchange restore with clamping; StrictMode-safe route effect; 99 unit and 114 browser tests pass                                                    |
-| 2026-12-09 | M1.3 snapshot sharing | done   | Share schema v3 adds clamped cycle/tab/instruction while decoding 2z/2r; restored shares become deep links; bounds preserved                                                                   |
-| 2026-12-09 | M2.1 aliases/pseudos  | done   | ABI aliases and li/mv/j/ret/nop expand before fetch; ret uses indirect JAL through ra; source text and limits preserved; 105 unit tests                                                        |
+| Date       | Milestone                  | Result | Notes                                                                                                                                                                                                                                                                                                           |
+| ---------- | -------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | Plan created               | n/a    | From UI/UX audit                                                                                                                                                                                                                                                                                                |
+| 2026-12-09 | M0.1 docs drift            | done   | Updated IN_ORDER, ARCHITECTURE, ARCHITECTURE_UPGRADE_PLAN, AGENTS; grep confirms no stale limits                                                                                                                                                                                                                |
+| 2026-12-09 | M0.2 lint/format           | done   | ESLint 9 + Prettier added and wired to CI; tree formatted; docs counts updated (98 unit, 43 browser); full gate passed                                                                                                                                                                                          |
+| 2026-12-09 | M0.3 browser coverage      | done   | Chromium 43, Firefox 34, WebKit 34; visual baselines Chromium-only; Firefox/WebKit clipboard stub and onboarding settle added                                                                                                                                                                                   |
+| 2026-12-09 | M1.1 lazy simulation       | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms                                                                                                                  |
+| 2026-12-09 | M1.2 deep links            | done   | Hash encodes cycle/tab/instruction; load/hashchange restore with clamping; StrictMode-safe route effect; 99 unit and 114 browser tests pass                                                                                                                                                                     |
+| 2026-12-09 | M1.3 snapshot sharing      | done   | Share schema v3 adds clamped cycle/tab/instruction while decoding 2z/2r; restored shares become deep links; bounds preserved                                                                                                                                                                                    |
+| 2026-12-09 | M2.1 aliases/pseudos       | done   | ABI aliases and li/mv/j/ret/nop expand before fetch; ret uses indirect JAL through ra; source text and limits preserved; 105 unit tests                                                                                                                                                                         |
+| 2026-12-09 | M2.2 editor intelligence   | done   | Textarea completion for mnemonics/registers/labels, hover/cursor help, label jumps, and line/column diagnostics; 111 unit and 126 browser tests pass; initial JS 100.9 KB gzip                                                                                                                                  |
+| 2026-12-10 | M3.1 timeline explanations | done   | Stall/squash/fault cells open plain-language reasons with producer/consumer chains, lifecycle row highlights, and keyboard-accessible navigation; 116 unit and 132 browser tests pass; initial JS 102.3 KB gzip                                                                                                 |
+| 2026-12-10 | M3.2 where cycles went     | done   | Performance Lab shows mutually exclusive cycle categories, unit-busy clocks, per-instruction lifecycle latency, and pinned-run breakdown deltas; 119 unit and 138 browser tests pass; initial JS 102.9 KB gzip                                                                                                  |
+| 2026-12-10 | M3.3 lighter charts        | done   | Replaced Recharts with responsive token-based SVG charts, keyboard sampling, data tables, and SVG/PNG export; Performance chunk fell from 114.1 to 4.9 KB gzip; 119 unit and 141 browser tests pass; initial JS 102.8 KB gzip                                                                                   |
+| 2026-12-10 | M4.1 mobile reachability   | done   | Visualization follows the editor below 1180px, the KPI strip collapses behind a native Metrics disclosure below 760px, tabs stick while scrolling, and scroll padding clears the fixed bars; 119 unit and 156 browser tests pass; axe and overflow checks pass at 320, 390, and 760px; initial JS 103.0 KB gzip |

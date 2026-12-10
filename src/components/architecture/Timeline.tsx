@@ -3,6 +3,7 @@ import {ChevronLeft, ChevronRight, LocateFixed} from 'lucide-react';
 import type {Simulation} from '../../engine/simulator';
 import {simulationStore} from '../../state/simulationStore';
 import {lifecycles, phaseAt} from '../../features/explorer/lifecycles';
+import {explainTimelineEvent, timelineEventKind} from '../../features/explorer/timelineDetails';
 import {Panel, hex} from './shared';
 import {Button} from '../ui/Button';
 import {StageLegend} from './DiagramNode';
@@ -35,10 +36,12 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
   const [page, setPage] = useState<number | null>(null),
     [zoom, setZoom] = useState(compact ? 12 : 24),
     [manualStart, setManualStart] = useState<number | null>(null),
+    [eventFocus, setEventFocus] = useState<{id: number; clock: number} | null>(null),
     [jump, setJump] = useState('');
   useEffect(() => {
     setPage(null);
     setManualStart(null);
+    setEventFocus(null);
   }, [sim]);
   const pageSize = compact ? 8 : 12,
     maxPage = Math.max(0, Math.ceil(rows.length / pageSize) - 1);
@@ -61,7 +64,8 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
     maxStart = Math.max(1, sim.totalCycles - count + 1);
   const start = Math.max(1, Math.min(maxStart, manualStart ?? Math.max(1, cycle - Math.floor(count / 3))));
   const visible = rows.slice(safePage * pageSize, (safePage + 1) * pageSize),
-    life = rows.find(row => row.id === selected);
+    life = rows.find(row => row.id === selected),
+    eventDetails = eventFocus ? explainTimelineEvent(sim, rows, eventFocus.id, eventFocus.clock) : null;
   const jumpTo = () => {
     const clock = Number(jump);
     if (!jump.trim() || !Number.isInteger(clock) || clock < 0 || clock > sim.totalCycles) return;
@@ -178,50 +182,100 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
               </span>
             ))}
           </div>
-          {visible.map(row => (
-            <div className={`timeline-row ${selected === row.id ? 'selected-instruction' : ''}`} key={row.id}>
-              <button
-                type="button"
-                className="instr-label text-button"
-                aria-label={`Inspect instruction I${row.id + 1}: ${row.ins.text}, PC ${hex(row.ins.pc)}`}
-                aria-pressed={selected === row.id}
-                title={`${hex(row.ins.pc)} · ${row.ins.text}`}
-                onClick={() => onSelect(row.id)}
+          {visible.map(row => {
+            const chainRoles = eventDetails?.chain.filter(item => item.id === row.id).map(item => item.role) ?? [];
+            return (
+              <div
+                className={`timeline-row ${selected === row.id ? 'selected-instruction' : ''} ${chainRoles.map(role => `chain-${role}`).join(' ')}`}
+                key={row.id}
               >
-                <strong>I{row.id + 1}</strong>
-                <span>{row.ins.text}</span>
-              </button>
-              {Array.from({length: count}, (_, index) => {
-                const clock = start + index,
-                  phase = phaseAt(row, clock),
-                  description = `Instruction I${row.id + 1}, cycle ${clock}: ${phase}${row.reason[clock] ? `. ${row.reason[clock]}` : ''}${clock > cycle ? '. Future snapshot' : ''}`;
-                return phase ? (
-                  <button
-                    type="button"
-                    key={clock}
-                    className={`timecell phase-${phase.toLowerCase()} ${clock === cycle ? 'playhead' : ''} ${clock > cycle ? 'future-phase' : ''}`}
-                    title={description}
-                    aria-label={description}
-                    aria-pressed={selected === row.id && clock === cycle}
-                    onClick={() => {
-                      simulationStore.set({cycle: clock, playing: false});
-                      onSelect(row.id);
-                    }}
-                  >
-                    {short[phase] ?? phase}
-                  </button>
-                ) : (
-                  <span
-                    key={clock}
-                    className={`timecell empty ${clock === cycle ? 'playhead' : ''}`}
-                    aria-hidden="true"
-                  />
-                );
-              })}
-            </div>
-          ))}
+                <button
+                  type="button"
+                  className="instr-label text-button"
+                  aria-label={`Inspect instruction I${row.id + 1}: ${row.ins.text}, PC ${hex(row.ins.pc)}`}
+                  aria-pressed={selected === row.id}
+                  title={`${hex(row.ins.pc)} · ${row.ins.text}`}
+                  onClick={() => {
+                    setEventFocus(null);
+                    onSelect(row.id);
+                  }}
+                >
+                  <strong>I{row.id + 1}</strong>
+                  <span>{row.ins.text}</span>
+                </button>
+                {Array.from({length: count}, (_, index) => {
+                  const clock = start + index,
+                    phase = phaseAt(row, clock),
+                    description = `Instruction I${row.id + 1}, cycle ${clock}: ${phase}${row.reason[clock] ? `. ${row.reason[clock]}` : ''}${clock > cycle ? '. Future snapshot' : ''}`;
+                  return phase ? (
+                    <button
+                      type="button"
+                      key={clock}
+                      className={`timecell phase-${phase.toLowerCase()} ${clock === cycle ? 'playhead' : ''} ${clock > cycle ? 'future-phase' : ''}`}
+                      title={description}
+                      aria-label={description}
+                      aria-pressed={selected === row.id && clock === cycle}
+                      onClick={() => {
+                        simulationStore.set({cycle: clock, playing: false});
+                        onSelect(row.id);
+                        setEventFocus(timelineEventKind(sim, row, clock) ? {id: row.id, clock} : null);
+                      }}
+                    >
+                      {short[phase] ?? phase}
+                    </button>
+                  ) : (
+                    <span
+                      key={clock}
+                      className={`timecell empty ${clock === cycle ? 'playhead' : ''}`}
+                      aria-hidden="true"
+                    />
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
+      {!compact && eventDetails && (
+        <section className={`timeline-explanation kind-${eventDetails.kind}`} aria-labelledby="timeline-event-title">
+          <div className="timeline-explanation-head">
+            <div>
+              <span className="timeline-event-kicker">
+                Cycle {eventDetails.clock} · {eventDetails.kind}
+              </span>
+              <h3 id="timeline-event-title">{eventDetails.title}</h3>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setEventFocus(null)}>
+              Dismiss
+            </Button>
+          </div>
+          <p role="status">{eventDetails.reason}</p>
+          {eventDetails.chain.length > 1 && (
+            <>
+              <div className="timeline-chain-title">Dependency chain</div>
+              <ul className="timeline-chain">
+                {eventDetails.chain.map(item => (
+                  <li key={`${item.role}-${item.id}`} data-role={item.role}>
+                    <span className="chain-role">{item.role}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        simulationStore.set({cycle: eventDetails.clock, playing: false});
+                        onSelect(item.id);
+                      }}
+                    >
+                      I{item.id + 1} · {item.text}
+                    </Button>
+                    <span className="chain-line">line {item.line}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {eventDetails.note && <small>{eventDetails.note}</small>}
+        </section>
+      )}
       <StageLegend
         phases={[
           {phase: 'fetch', label: 'IF · Fetch'},

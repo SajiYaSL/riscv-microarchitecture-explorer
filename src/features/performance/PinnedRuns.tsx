@@ -4,6 +4,7 @@ import {useSimulation} from '../../state/SimulationContext';
 import {experimentsStore, useExperiments, pinRun} from '../../state/experimentsStore';
 import {notify} from '../../state/uiStore';
 import {runSummary} from '../experiments/export';
+import {breakdownFromSummary} from './metrics';
 import {Button} from '../../components/ui/Button';
 import {Panel} from '../../components/architecture/shared';
 export function PinnedRuns() {
@@ -13,7 +14,9 @@ export function PinnedRuns() {
     [a, setA] = useState(''),
     [b, setB] = useState('');
   const first = runs.find(run => run.id === a) ?? runs[1] ?? runs[0],
-    second = runs.find(run => run.id === b) ?? runs[0];
+    second = runs.find(run => run.id === b) ?? runs[0],
+    firstBreakdown = first ? breakdownFromSummary(first.metrics) : null,
+    secondBreakdown = second ? breakdownFromSummary(second.metrics) : null;
   const delta = (after: number, before: number) =>
     before
       ? `${after - before >= 0 ? '+' : ''}${((100 * (after - before)) / before).toFixed(1)}%`
@@ -129,6 +132,44 @@ export function PinnedRuns() {
                   <span className="pill">{delta(second.metrics.stalls, first.metrics.stalls)}</span>
                 </div>
               </div>
+              {firstBreakdown && secondBreakdown && (
+                <div className="pinned-breakdown">
+                  <div className="pinned-breakdown-title">Cycle breakdown</div>
+                  <div className="pinned-breakdown-grid">
+                    {[
+                      {label: 'Fill / drain', key: 'fillDrain' as const},
+                      {
+                        label: second.metrics.architecture === 'ooo' ? 'Frontend stall' : 'Interlock',
+                        key: 'interlock' as const,
+                      },
+                      {label: 'Recovery', key: 'recovery' as const},
+                      {label: 'Retirement', key: 'execution' as const},
+                    ].map(row => (
+                      <div key={row.key}>
+                        <span>{row.label}</span>
+                        <strong>
+                          {firstBreakdown[row.key]} → {secondBreakdown[row.key]}
+                        </strong>
+                        <span className="pill">{delta(secondBreakdown[row.key], firstBreakdown[row.key])}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pinned-breakdown-title">Unit busy clocks</div>
+                  <div className="pinned-breakdown-grid">
+                    {(['ALU', 'MUL', 'MEM', 'BR'] as const).map(unit => (
+                      <div key={unit}>
+                        <span>{unit}</span>
+                        <strong>
+                          {firstBreakdown.unitBusy[unit]} → {secondBreakdown.unitBusy[unit]}
+                        </strong>
+                        <span className="pill blue">
+                          {delta(secondBreakdown.unitBusy[unit], firstBreakdown.unitBusy[unit])}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               {first.workspace.loadedSource !== second.workspace.loadedSource && (
                 <p className="model-note">
                   These runs use different source programs. The comparison includes those code changes.

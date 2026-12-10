@@ -78,6 +78,7 @@ export function ProgramPanel() {
         softWrap={softWrap}
         invalid={!!validation}
         errorLine={Number(validation.match(/line\s+(\d+)/i)?.[1]) || undefined}
+        errorColumn={Number(validation.match(/column\s+(\d+)/i)?.[1]) || undefined}
         onCursorLineChange={setCursorLine}
         onSelectLine={inspectLine}
       />

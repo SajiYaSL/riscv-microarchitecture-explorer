@@ -25,9 +25,11 @@ flowchart LR
   ROB, conservative LSQ, branch prediction and precise recovery.
 - `src/cpu/verification/compare.ts`: independently compare both final states
   against the interpreter, including memory, faults and retirement sequence.
-- `src/components/editor/`: accessible text input with synchronized highlighting.
+- `src/components/editor/`: accessible text input with synchronized highlighting, completion, token help, and label navigation.
 - `src/components/architecture/`: SVG diagrams, ROB, scheduling, renaming, LSQ,
   configuration, lifecycle and performance components.
+- `src/features/explorer/timelineDetails.ts`: stall, squash, and fault reasons
+  with the producer/consumer chain shown by the lifecycle timeline.
 - `src/engine/programs.ts`: eleven original examples and expected behavior.
 - `scripts/browser-smoke.mjs`: optional local Chrome smoke checks/screenshots.
 - `tests/`: directed, seeded and full-state differential verification.

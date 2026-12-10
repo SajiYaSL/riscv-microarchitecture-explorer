@@ -6,6 +6,7 @@ import {Metric, Panel} from '../../components/architecture/shared';
 import {Timeline} from '../../components/architecture/Timeline';
 import Performance from '../../components/architecture/Performance';
 import {PinnedRuns} from './PinnedRuns';
+import {CycleBreakdownSummary} from './CycleBreakdown';
 import {ExportMenu} from '../experiments/ExportMenu';
 import {Inspector} from '../explorer/Inspector';
 
@@ -79,6 +80,7 @@ export default function PerformancePage() {
                   detail={mode === 'ooo' ? 'Frontend backpressure' : 'EX / RAW interlocks'}
                 />
               </div>
+              <CycleBreakdownSummary sim={model} />
               <p className="inspector-note">
                 Independent cycle {clock} · {state.retired} retired at this snapshot.
               </p>
