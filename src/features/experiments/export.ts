@@ -2,6 +2,9 @@ import type {Simulation} from '../../engine/simulator';
 import type {CPUConfig} from '../../cpu/ooo/engine';
 import {lifecycles} from '../explorer/lifecycles';
 import {cycleBreakdown, utilization, type CycleBreakdown} from '../performance/metrics';
+import {settingsStore} from '../../state/settingsStore';
+import {experimentsStore} from '../../state/experimentsStore';
+import {simulationStore} from '../../state/simulationStore';
 
 export type RunSummary = {
   architecture: Simulation['mode'];
@@ -125,6 +128,80 @@ export async function copyText(text: string) {
 export function summaryText(sim: Simulation) {
   return `RVMX · ${sim.mode === 'ooo' ? 'Out-of-order' : 'In-order'}\n${sim.totalCycles} cycles · ${sim.retired} retired · IPC ${sim.ipc.toFixed(3)} · CPI ${sim.cpi.toFixed(3)} · ${sim.stalls} stall clocks\n${sim.fault ? `Fault: ${sim.fault}` : sim.truncated ? 'Safety limit reached; run incomplete.' : 'Completed bounded run.'}\nEducational model; cycle counts describe this simulation.`;
 }
+export function exportAllWork(sim: Simulation) {
+  const workspace = simulationStore.get();
+  const settings = settingsStore.get();
+  const library = experimentsStore.get();
+
+  const payload = {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    workspace: {
+      code: workspace.code,
+      loadedSource: workspace.loadedSource,
+      sample: workspace.sample,
+      config: workspace.config,
+      mode: workspace.mode,
+      speed: workspace.speed,
+    },
+    settings: {
+      theme: settings.theme,
+      explanations: settings.explanations,
+      welcomed: settings.welcomed,
+      lastRoute: settings.lastRoute,
+      completedLessons: settings.completedLessons,
+    },
+    library: {
+      experiments: library.experiments,
+      presets: library.presets,
+      runs: library.runs,
+    },
+    simulation: sim.truncated
+      ? null
+      : {
+          registers: sim.registers,
+          memory: [...sim.memory.entries()],
+          metrics: (() => {
+            // const _last = sim.oooSnapshots?.at(-1);
+            return {
+              architecture: sim.mode,
+              cycles: sim.totalCycles,
+              retired: sim.retired,
+              ipc: sim.ipc,
+              cpi: sim.cpi,
+              stalls: sim.stalls,
+              squashed: sim.oooSnapshots?.at(-1)?.squashed ?? sim.snapshots?.at(-1)?.squashed ?? 0,
+              branchesResolved: sim.oooSnapshots?.at(-1)?.resolvedBranches ?? null,
+              mispredictions: sim.oooSnapshots?.at(-1)?.mispredictions ?? null,
+              predictionAccuracy: sim.oooSnapshots?.at(-1)?.resolvedBranches
+                ? 1 - sim.oooSnapshots.at(-1)!.mispredictions / sim.oooSnapshots.at(-1)!.resolvedBranches
+                : null,
+              recoveryClocks: sim.oooSnapshots?.at(-1)?.recoveryCycles ?? null,
+              peakROB: sim.oooSnapshots
+                ? sim.oooSnapshots.reduce((peak, snapshot) => Math.max(peak, snapshot.rob.length), 0)
+                : null,
+              peakIssueQueue: sim.oooSnapshots
+                ? sim.oooSnapshots.reduce(
+                    (peak, snapshot) => Math.max(peak, snapshot.rob.filter(entry => entry.status === 'waiting').length),
+                    0,
+                  )
+                : null,
+              aluBusyClocks: 0,
+              multiplyBusyClocks: 0,
+              memoryBusyClocks: 0,
+              branchBusyClocks: 0,
+              breakdown: undefined,
+              truncated: sim.truncated,
+              fault: sim.fault ?? null,
+            };
+          })(),
+          trace: traceRows(sim),
+        },
+  };
+
+  downloadFile(`rvmx-workspace-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2));
+}
+
 export async function exportSVGImage(svg: SVGSVGElement, name: string, format: 'svg' | 'png') {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   const originals = [svg, ...svg.querySelectorAll('*')];

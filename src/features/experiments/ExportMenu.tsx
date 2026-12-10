@@ -2,7 +2,17 @@ import {useRef} from 'react';
 import {ChevronDown, Copy, Download, FileJson, FileSpreadsheet, Image} from 'lucide-react';
 import {useSimulation} from '../../state/SimulationContext';
 import {notify} from '../../state/uiStore';
-import {downloadFile, exportRun, exportSVGImage, copyText, runSummary, summaryText, toCSV, traceRows} from './export';
+import {
+  downloadFile,
+  exportRun,
+  exportSVGImage,
+  copyText,
+  runSummary,
+  summaryText,
+  toCSV,
+  traceRows,
+  exportAllWork,
+} from './export';
 
 export function ExportMenu() {
   const {sim, loadedSource, config} = useSimulation();
@@ -55,6 +65,10 @@ export function ExportMenu() {
         >
           <FileJson />
           Timeline · JSON
+        </button>
+        <button onClick={() => action(() => exportAllWork(sim))}>
+          <FileJson />
+          All my work · JSON
         </button>
         <button onClick={() => action(() => image('svg'))}>
           <Image />

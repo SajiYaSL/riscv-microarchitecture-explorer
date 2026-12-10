@@ -237,7 +237,7 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 - Verify: CSR read/write, ecall trap, illegal instruction trap, timer interrupt
 - Implementation: Update docs, add tests, maintain 110 KB budget
 
-- [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
+- [x] Move lesson content to an authorable format (JSON/MDX) with validation.
 - [ ] Add an explicit "export all my work" safety action.
 - [ ] Evaluate offline/PWA and opt-in, privacy-respecting telemetry separately.
 - [ ] Add an independent screen-reader validation pass (NVDA or VoiceOver) and
@@ -252,6 +252,11 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 5. Phase 3 teaching/analysis.
 6. Phase 4 layout/IA.
 7. Phase 5 as capacity allows.
+   - [x] M5.1-M5.6 ISA extensions and trap/CSR
+   - [x] Lesson content authoring (JSON/MDX)
+   - [ ] Export all my work safety action
+   - [ ] Offline/PWA and opt-in telemetry evaluation
+   - [ ] Screen-reader validation pass (NVDA/VoiceOver)
 
 ## Status log
 
@@ -279,4 +284,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-10 | M5.6 Trap/CSR (core)          | done   | Added CSR instructions (CSRRW/RS/RC/WI/RSI/RCI), ECALL trap, trap registers (mtvec/mepc/mcause/mtval/mstatus/mip/mie/mcycle/minstret), trap handling in simulator and in-order engine; 143 unit and 159 browser tests pass; initial JS 105.5 KB gzip                                                            |
 | 2026-12-10 | M5.6 Timer interrupt          | done   | Added timer interrupt (mcycle/mcycleh, mip/mie, MTIP/MTIE), interrupt pending/enable, timer interrupt handling in simulator and in-order engine; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                                                  |
 | 2026-12-10 | M5.6 Illegal instruction trap | done   | Added illegal instruction trap (default case in all engines) with mcause=2, mtval=PC; 143 unit and 159 browser tests pass; initial JS 105.7 KB gzip                                                                                                                                                             |
-| 2026-12-10 | Learn content authoring      | done   | Extracted lessons, glossary, and assembly reference to JSON files with validation; LearnPage loads from JSON at runtime; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                      |
+| 2026-12-10 | Learn content authoring       | done   | Extracted lessons, glossary, and assembly reference to JSON files with validation; LearnPage loads from JSON at runtime; 143 unit and 159 browser tests pass; initial JS 105.6 KB gzip                                                                                                                          |
