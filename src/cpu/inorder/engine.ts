@@ -92,6 +92,23 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
     s.events.push({kind: 'retire', id: wb.id, message: `Retire I${wb.id + 1}: ${wb.ins.text}`});
   }
   s.registers[0] = 0;
+  // Timer interrupt check
+  if ((s.csrs[0x344] & 0x80) !== 0 && (s.csrs[0x304] & 0x80) !== 0 && (s.csrs[0x300] & 0x8) !== 0) {
+    // mip.MTIP && mie.MTIE && mstatus.MIE
+    const wb = old.exmem;
+    if (wb) {
+      const rd = destination(wb);
+      if (rd !== undefined && wb.value !== undefined) s.registers[rd] = wb.value;
+    }
+    s.csrs[0x341] = s.pc; // mepc
+    s.csrs[0x342] = 0x80000007; // mcause = timer interrupt
+    s.csrs[0x343] = 0; // mtval
+    s.csrs[0x305] &= ~0x8; // clear MIE in mstatus
+    s.pc = s.csrs[0x305]; // jump to mtvec
+    s.events.push({kind: 'fault', id: -1, message: 'Timer interrupt'});
+    s.halted = true;
+    return s;
+  }
   const ex = old.idex;
   let redirect: number | undefined;
   let blocked = false;

@@ -303,8 +303,15 @@ export function executeProgram(
     });
     mcycle += 1;
     minstret += 1;
-    // Check timer interrupt (if MIE enabled and mcycle matches)
-    // Simplified: skip timer interrupt for now
+    // Timer interrupt check
+    if ((mip & 0x80) !== 0 && (mie & 0x80) !== 0 && (mstatus & 0x8) !== 0) {
+      // Timer interrupt pending and enabled
+      mepc = pc;
+      mcause = 0x80000007; // Machine timer interrupt
+      mtval = 0;
+      pc = mtvec;
+      continue;
+    }
     pc = next;
   }
   return {
