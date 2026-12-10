@@ -75,21 +75,20 @@ describe('independent cycle-level pipeline', () => {
     expect(h.at(-1)!.registers[4]).toBe(5);
   });
   it('matches the interpreter for byte/halfword memory ops', () => {
-    const code =
-      'LUI x1,0x12345
+    const code = `LUI x1,0x12345
 ADDI x2,x0,0x123
 SB x2,0(x1)
 SH x2,2(x1)
 LB x3,0(x1)
 LBU x4,0(x1)
 LH x6,2(x1)
-LHU x7,2(x1)';
+LHU x7,2(x1)`;
     differential(code);
     const s = run(code).at(-1)!;
-    expect(s.registers[3]).toBe(0x34);
-    expect(s.registers[4]).toBe(0x34);
-    expect(s.registers[6]).toBe(0x1234);
-    expect(s.registers[7]).toBe(0x1234);
+    expect(s.registers[3]).toBe(0x23);
+    expect(s.registers[4]).toBe(0x23);
+    expect(s.registers[6]).toBe(0x0123);
+    expect(s.registers[7]).toBe(0x0123);
   });
   it('matches the interpreter for LUI and AUIPC', () => {
     const code = 'LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0';

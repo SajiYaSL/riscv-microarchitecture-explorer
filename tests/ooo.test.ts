@@ -76,21 +76,19 @@ describe('independent OoO execution', () => {
     expect(s.mispredictions).toBe(1);
   });
   it('executes byte/halfword memory ops in the MEM unit', () => {
-    const h = check(
-      'LUI x1,0x12345
+    const h = check(`LUI x1,0x12345
 ADDI x2,x0,0x123
 SB x2,0(x1)
 SH x2,2(x1)
 LB x3,0(x1)
 LBU x4,0(x1)
 LH x6,2(x1)
-LHU x7,2(x1)',
-    );
+LHU x7,2(x1)`);
     const s = h.at(-1)!;
-    expect(s.registers[3]).toBe(0x34);
-    expect(s.registers[4]).toBe(0x34);
-    expect(s.registers[6]).toBe(0x1234);
-    expect(s.registers[7]).toBe(0x1234);
+    expect(s.registers[3]).toBe(0x23);
+    expect(s.registers[4]).toBe(0x23);
+    expect(s.registers[6]).toBe(0x0123);
+    expect(s.registers[7]).toBe(0x0123);
   });
   it('executes LUI and AUIPC in the ALU', () => {
     const h = check('LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0');
