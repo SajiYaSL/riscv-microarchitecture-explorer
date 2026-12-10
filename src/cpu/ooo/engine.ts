@@ -90,6 +90,7 @@ export type OooSnapshot = {
   pc: number;
   nextId: number;
   registers: number[];
+  csrs: number[]; // 12-bit CSR address space (4096 registers)
   memory: Map<number, number>;
   rat: number[];
   committedMap: number[];
@@ -130,6 +131,7 @@ export function initialOoo(config: CPUConfig = DEFAULT_CONFIG): OooSnapshot {
     pc: 0,
     nextId: 0,
     registers: Array<number>(32).fill(0),
+    csrs: Array<number>(4096).fill(0),
     memory: new Map(),
     rat: Array.from({length: 32}, (_, i) => i),
     committedMap: Array.from({length: 32}, (_, i) => i),
@@ -374,6 +376,33 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
       case 'JALR':
         e.value = ins.pc + 4;
         e.nextPC = ((a + (ins.imm ?? 0)) & ~1) >>> 0;
+        break;
+      case 'CSRRW':
+        e.value = s.csrs[ins.csr!];
+        s.csrs[ins.csr!] = a;
+        break;
+      case 'CSRRS':
+        e.value = s.csrs[ins.csr!];
+        s.csrs[ins.csr!] = s.csrs[ins.csr!] | a;
+        break;
+      case 'CSRRC':
+        e.value = s.csrs[ins.csr!];
+        s.csrs[ins.csr!] = s.csrs[ins.csr!] & ~a;
+        break;
+      case 'CSRRWI':
+        e.value = s.csrs[ins.csr!];
+        s.csrs[ins.csr!] = ins.imm!;
+        break;
+      case 'CSRRSI':
+        e.value = s.csrs[ins.csr!];
+        s.csrs[ins.csr!] = s.csrs[ins.csr!] | ins.imm!;
+        break;
+      case 'CSRRCI':
+        e.value = s.csrs[ins.csr!];
+        s.csrs[ins.csr!] = s.csrs[ins.csr!] & ~ins.imm!;
+        break;
+      case 'ECALL':
+        e.fault = 'ECALL';
         break;
       case 'NOP':
         break;
