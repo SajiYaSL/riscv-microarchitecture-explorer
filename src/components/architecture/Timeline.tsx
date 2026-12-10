@@ -172,12 +172,16 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
       >
         <div
           className="timeline lifecycle-grid"
+          role="grid"
+          aria-label={`${sim.mode === 'ooo' ? 'Out-of-order' : 'In-order'} instruction timeline`}
           style={{minWidth: 204 + count * 44, '--cycle-count': count} as CSSProperties}
         >
-          <div className="timeline-row timeline-header">
-            <span className="instr-label header-label">Instruction</span>
+          <div className="timeline-row timeline-header" role="row">
+            <span className="instr-label header-label" role="columnheader">
+              Instruction
+            </span>
             {Array.from({length: count}, (_, index) => (
-              <span className={`tick ${start + index === cycle ? 'current-tick' : ''}`} key={index}>
+              <span className={`tick ${start + index === cycle ? 'current-tick' : ''}`} key={index} role="columnheader">
                 {start + index}
               </span>
             ))}
@@ -188,12 +192,14 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
               <div
                 className={`timeline-row ${selected === row.id ? 'selected-instruction' : ''} ${chainRoles.map(role => `chain-${role}`).join(' ')}`}
                 key={row.id}
+                role="row"
               >
                 <button
                   type="button"
                   className="instr-label text-button"
+                  role="rowheader"
                   aria-label={`Inspect instruction I${row.id + 1}: ${row.ins.text}, PC ${hex(row.ins.pc)}`}
-                  aria-pressed={selected === row.id}
+                  aria-selected={selected === row.id}
                   title={`${hex(row.ins.pc)} · ${row.ins.text}`}
                   onClick={() => {
                     setEventFocus(null);
@@ -206,15 +212,18 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
                 {Array.from({length: count}, (_, index) => {
                   const clock = start + index,
                     phase = phaseAt(row, clock),
-                    description = `Instruction I${row.id + 1}, cycle ${clock}: ${phase}${row.reason[clock] ? `. ${row.reason[clock]}` : ''}${clock > cycle ? '. Future snapshot' : ''}`;
+                    description = `Instruction I${row.id + 1}, cycle ${clock}: ${phase}${row.reason[clock] ? `. ${row.reason[clock]}` : ''}${clock > cycle ? '. Future snapshot' : ''}`,
+                    cellId = `cell-${row.id}-${clock}`;
                   return phase ? (
                     <button
                       type="button"
                       key={clock}
+                      id={cellId}
                       className={`timecell phase-${phase.toLowerCase()} ${clock === cycle ? 'playhead' : ''} ${clock > cycle ? 'future-phase' : ''}`}
+                      role="gridcell"
                       title={description}
                       aria-label={description}
-                      aria-pressed={selected === row.id && clock === cycle}
+                      aria-describedby={`${cellId}-desc`}
                       onClick={() => {
                         simulationStore.set({cycle: clock, playing: false});
                         onSelect(row.id);
@@ -222,11 +231,16 @@ export const Timeline = memo(function Timeline({sim, cycle, selected, onSelect, 
                       }}
                     >
                       {short[phase] ?? phase}
+                      <span id={`${cellId}-desc`} className="sr-only">
+                        {row.reason[clock] ? `Reason: ${row.reason[clock]}` : ''}{' '}
+                        {clock > cycle ? 'Future snapshot' : `Current cycle is ${cycle}`}
+                      </span>
                     </button>
                   ) : (
                     <span
                       key={clock}
                       className={`timecell empty ${clock === cycle ? 'playhead' : ''}`}
+                      role="gridcell"
                       aria-hidden="true"
                     />
                   );

@@ -25,12 +25,13 @@ export function DiagramNode({
   description: string;
   onClick: () => void;
 }) {
+  const fullLabel = `Inspect ${label}. ${description}. Current value: ${value}. ${detail}`;
   return (
     <g
       className={`diagram-node ${active ? 'active-node' : ''} ${selected ? 'selected-node' : ''}`}
       role="button"
       tabIndex={0}
-      aria-label={`Inspect ${label}`}
+      aria-label={fullLabel}
       aria-pressed={!!active}
       onClick={onClick}
       onKeyDown={event => {
@@ -40,7 +41,6 @@ export function DiagramNode({
         }
       }}
     >
-      <title>{description}</title>
       <rect
         x={x}
         y={y}
@@ -51,7 +51,7 @@ export function DiagramNode({
         stroke={selected || active ? 'var(--accent)' : 'var(--border)'}
         strokeWidth={1.2}
       />
-      <rect x={x + 16} y={y + 20} width={6} height={6} rx={2} className={`phase-${phase}`} />
+      <rect x={x + 16} y={y + 20} width={6} height={6} rx={2} className={`phase-${phase}`} aria-hidden="true" />
       <text x={x + 30} y={y + 28} fill="var(--text-2)" fontSize={14} fontWeight={500}>
         {label}
       </text>

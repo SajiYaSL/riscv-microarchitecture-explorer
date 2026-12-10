@@ -34,14 +34,17 @@ export const InorderDiagram = memo(function InorderDiagram({
         <svg
           viewBox="0 0 1040 340"
           className="architecture-diagram inorder-diagram"
-          role="group"
-          aria-label="Interactive five-stage pipeline with forwarding and recovery paths"
+          role="application"
+          aria-label="Five-stage RISC-V pipeline diagram"
           aria-describedby={`${marker}-desc`}
         >
+          <title id={`${marker}-title`}>Five-stage RISC-V in-order pipeline with forwarding and branch recovery</title>
           <desc id={`${marker}-desc`}>
-            Instructions move in program order through fetch, decode, execute, memory, and writeback. Bypass paths
-            supply available results to execute. A branch redirect discards younger work. Select a stage to inspect its
-            latch.
+            Instructions move in program order through fetch, decode, execute, memory, and writeback stages. Bypass
+            paths supply available results from EX/MEM and MEM/WB to the execute stage. A branch redirect discards
+            younger work in IF and ID stages. Each stage is selectable to inspect its latch contents including
+            instruction, registers, and result values. Current cycle: {s.cycle}.{' '}
+            {flushed ? 'Branch redirect active.' : stalled ? 'Pipeline interlock active.' : 'Normal execution.'}
           </desc>
           <defs>
             <marker id={marker} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">

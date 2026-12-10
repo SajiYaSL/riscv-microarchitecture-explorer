@@ -120,13 +120,19 @@ export const OooDiagram = memo(function OooDiagram({
         <svg
           viewBox="0 0 1040 516"
           className="architecture-diagram ooo-diagram"
-          role="group"
-          aria-label="Interactive out-of-order processor architecture"
+          role="application"
+          aria-label="Out-of-order RISC-V processor datapath diagram"
           aria-describedby={`${id}-description`}
         >
+          <title id={`${id}-title`}>
+            Out-of-order RISC-V processor datapath with reorder buffer and execution units
+          </title>
           <desc id={`${id}-description`}>
-            Fetch, decode, rename, and dispatch feed an issue queue. Four execution units send results to a reorder
-            buffer. Retirement commits in program order. Select a component to inspect its instructions.
+            Fetch, decode, rename, and dispatch stages feed an issue queue. Four execution units (ALU, Multiply,
+            Load/Store, Branch) send results to a reorder buffer. Retirement commits instructions in program order.
+            Select a component to inspect its instructions. Current cycle: {s.cycle}.
+            {s.recovery ? 'Branch misprediction recovery in progress.' : 'Normal execution.'}
+            Free physical registers: {s.freeList.length}. ROB entries: {s.rob.length}/{config.robSize}.
           </desc>
           <defs>
             <marker id={id} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
