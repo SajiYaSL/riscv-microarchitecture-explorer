@@ -1,0 +1,466 @@
+[
+  {
+    "id": "in-order",
+    "title": "In-order execution",
+    "description": "Instructions enter execution in program order. A blocked older operation holds younger work; forwarding can supply values before register writeback.",
+    "difficulty": "Beginner",
+    "minutes": 4,
+    "example": "Data Forwarding",
+    "mode": "inorder",
+    "watch": [
+      "Follow an instruction through IF, ID, EX, MEM, and WB.",
+      "Look for a value bypassing the register file.",
+      "Retirement makes a result architectural."
+    ],
+    "quiz": [
+      {
+        "question": "What determines execution order in this pipeline?",
+        "options": [
+          "Program order",
+          "The newest instruction first",
+          "Register number"
+        ],
+        "correct": 0,
+        "explanation": "This in-order engine follows program order through its stages."
+      },
+      {
+        "question": "When can forwarding help a dependent instruction?",
+        "options": [
+          "Only after every instruction retires",
+          "When a producer result is available before register writeback",
+          "Before the producer computes a result"
+        ],
+        "correct": 1,
+        "explanation": "A bypass supplies an available result before normal register-file writeback."
+      }
+    ]
+  },
+  {
+    "id": "parallelism",
+    "title": "Instruction-level parallelism",
+    "description": "Independent instructions can overlap across execution units. Issue width is an upper bound: true dependencies and unit availability still limit execution.",
+    "difficulty": "Beginner",
+    "minutes": 5,
+    "example": "Independent Instructions",
+    "mode": "ooo",
+    "watch": [
+      "Independent ALU work can overlap a multiply.",
+      "Multiple multiplies still share one multiply unit.",
+      "A wider issue setting is an upper bound."
+    ],
+    "quiz": [
+      {
+        "question": "What allows two instructions to overlap?",
+        "options": [
+          "They write the same register",
+          "They are independent and have available execution resources",
+          "Their source lines are adjacent"
+        ],
+        "correct": 1,
+        "explanation": "Dependencies and available units both constrain overlap."
+      },
+      {
+        "question": "Does a wider issue setting guarantee a faster run?",
+        "options": [
+          "Yes, always",
+          "Only for branches",
+          "No, dependencies and unit conflicts can still limit it"
+        ],
+        "correct": 2,
+        "explanation": "Width offers capacity; it does not remove true dependencies or unit conflicts."
+      }
+    ]
+  },
+  {
+    "id": "raw-dependencies",
+    "title": "RAW dependency",
+    "description": "Read after write is a true data dependency. The consumer waits for its physical source register to become ready. Renaming cannot remove it.",
+    "difficulty": "Beginner",
+    "minutes": 4,
+    "example": "Data Hazards",
+    "mode": "ooo",
+    "watch": [
+      "Find a source tag that is waiting.",
+      "Step until its producer completes.",
+      "The dependent instruction can now become ready."
+    ],
+    "quiz": [
+      {
+        "question": "A RAW dependency means a consumer needs...",
+        "options": [
+          "The result of an older writer",
+          "A new register name only",
+          "The branch target"
+        ],
+        "correct": 0,
+        "explanation": "Read after write is a true dependency on a produced value."
+      },
+      {
+        "question": "Can register renaming remove a true RAW dependency?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "correct": 1,
+        "explanation": "Renaming removes name conflicts, but a consumer still needs its actual input value."
+      }
+    ]
+  },
+  {
+    "id": "name-hazards",
+    "title": "WAR and WAW hazards",
+    "description": "Write after read and write after write are name dependencies. Capturing physical source tags and giving each writer a new destination prevents younger writers from corrupting older values.",
+    "difficulty": "Intermediate",
+    "minutes": 5,
+    "example": "Register Renaming",
+    "mode": "ooo",
+    "watch": [
+      "Track repeated writes to x1.",
+      "Each writer receives a different physical destination.",
+      "The older reader keeps its original source tag."
+    ],
+    "quiz": [
+      {
+        "question": "What do WAR and WAW hazards have in common?",
+        "options": [
+          "They are both name dependencies",
+          "They require a cache",
+          "They are both branches"
+        ],
+        "correct": 0,
+        "explanation": "They arise from reusing architectural register names."
+      },
+      {
+        "question": "What protects the older reader from a younger write?",
+        "options": [
+          "Deleting the reader",
+          "Keeping its captured physical source tag",
+          "Committing the younger write first"
+        ],
+        "correct": 1,
+        "explanation": "The older instruction keeps the physical source captured during renaming."
+      }
+    ]
+  },
+  {
+    "id": "register-renaming",
+    "title": "Register renaming",
+    "description": "The speculative RAT maps each architectural register to its latest physical writer. Committed mappings remain separate until retirement. Old destinations return to the free list when their replacement retires.",
+    "difficulty": "Intermediate",
+    "minutes": 6,
+    "example": "Register Renaming",
+    "mode": "ooo",
+    "watch": [
+      "Compare the speculative RAT with the committed map.",
+      "Watch a destination enter the physical register file.",
+      "Observe when an old physical register returns to the free list."
+    ],
+    "quiz": [
+      {
+        "question": "What does the speculative RAT map?",
+        "options": [
+          "Memory bytes to instructions",
+          "Architectural names to their latest physical writers",
+          "Cycles to program counters"
+        ],
+        "correct": 1,
+        "explanation": "The RAT tracks the current speculative writer for each architectural name."
+      },
+      {
+        "question": "When does a committed mapping change?",
+        "options": [
+          "At fetch",
+          "At rename",
+          "At retirement"
+        ],
+        "correct": 2,
+        "explanation": "Retirement updates architectural state and the committed mapping."
+      }
+    ]
+  },
+  {
+    "id": "scheduling",
+    "title": "Reservation stations / issue queue",
+    "description": "Waiting instructions retain source tags. Completed producers mark physical registers ready. Oldest-ready selection can bypass an older instruction blocked on operands or a unit.",
+    "difficulty": "Intermediate",
+    "minutes": 5,
+    "example": "Out-of-Order Scheduling",
+    "mode": "ooo",
+    "watch": [
+      "The older ADD waits for a multiply result.",
+      "A younger independent ADDI can issue first.",
+      "Retirement still preserves instruction age."
+    ],
+    "quiz": [
+      {
+        "question": "Which waiting instruction is selected first here?",
+        "options": [
+          "The oldest ready instruction with an available unit",
+          "Always the youngest instruction",
+          "Always the instruction using x0"
+        ],
+        "correct": 0,
+        "explanation": "The scheduler uses oldest-ready selection among instructions that can use a unit."
+      },
+      {
+        "question": "Can a younger independent instruction execute before an older blocked one?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "correct": 0,
+        "explanation": "Out-of-order scheduling lets independent ready work bypass blocked instructions."
+      }
+    ]
+  },
+  {
+    "id": "reorder-buffer",
+    "title": "Reorder buffer",
+    "description": "The ROB records program age. Execution can finish in any order, but only a complete head entry can retire. Register and store effects become architectural at retirement.",
+    "difficulty": "Intermediate",
+    "minutes": 5,
+    "example": "Independent Instructions",
+    "mode": "ooo",
+    "watch": [
+      "Completed instructions wait at the ROB head.",
+      "Only the head entry can retire per clock.",
+      "Squashed work never retires."
+    ],
+    "quiz": [
+      {
+        "question": "Which buffer entry can retire next?",
+        "options": [
+          "Any completed entry",
+          "Only a complete head entry",
+          "The one with the highest physical register"
+        ],
+        "correct": 1,
+        "explanation": "The ROB preserves program age and retires from its head."
+      },
+      {
+        "question": "How many instructions can this model retire per clock?",
+        "options": [
+          "One",
+          "Two",
+          "Up to issue width"
+        ],
+        "correct": 0,
+        "explanation": "Retirement is single-width and ordered."
+      }
+    ]
+  },
+  {
+    "id": "speculative-execution",
+    "title": "Speculative execution",
+    "description": "The frontend follows predicted control flow. Wrong-path operations may execute into temporary physical registers, but their architectural effects are discarded on recovery.",
+    "difficulty": "Intermediate",
+    "minutes": 5,
+    "example": "Branch & Flush",
+    "mode": "ooo",
+    "watch": [
+      "The frontend follows the predicted branch path.",
+      "Wrong-path work computes in speculative state.",
+      "Recovery discards wrong-path effects."
+    ],
+    "quiz": [
+      {
+        "question": "The frontend follows the predicted branch path.",
+        "options": [
+          "No, prediction is always correct",
+          "Yes, into speculative state",
+          "Only after it retires"
+        ],
+        "correct": 1,
+        "explanation": "The frontend follows the predicted branch path."
+      },
+      {
+        "question": "What happens to wrong-path work on a misprediction?",
+        "options": [
+          "It becomes architectural",
+          "It is discarded",
+          "It waits for retirement"
+        ],
+        "correct": 1,
+        "explanation": "Wrong-path operations execute into speculative state but their architectural effects are discarded on recovery."
+      }
+    ]
+  },
+  {
+    "id": "branch-prediction",
+    "title": "Branch prediction",
+    "description": "Static mode predicts conditional branches not taken. A one-bit predictor remembers the last resolved outcome; a two-bit saturating counter changes direction after sustained opposing outcomes. JAL targets are known at fetch; JALR and ret predict fallthrough until their register target resolves.",
+    "difficulty": "Intermediate",
+    "minutes": 6,
+    "example": "Branch Prediction",
+    "mode": "ooo",
+    "watch": [
+      "Static mode predicts not taken.",
+      "One-bit remembers last outcome.",
+      "Two-bit counters change after sustained outcomes."
+    ],
+    "quiz": [
+      {
+        "question": "What does static prediction assume for a conditional branch?",
+        "options": [
+          "Taken",
+          "Not taken",
+          "A random outcome"
+        ],
+        "correct": 1,
+        "explanation": "Static mode predicts conditional branches not taken."
+      },
+      {
+        "question": "A one-bit entry remembers the previous resolved taken/not-taken outcome.",
+        "options": [
+          "True",
+          "False",
+          "Only for JAL"
+        ],
+        "correct": 0,
+        "explanation": "A one-bit entry remembers the previous resolved taken/not-taken outcome."
+      }
+    ]
+  },
+  {
+    "id": "recovery",
+    "title": "Pipeline flushing",
+    "description": "A misprediction discards younger instructions and rebuilds the speculative map from committed state plus older surviving ROB entries. Fetch restarts the following clock.",
+    "difficulty": "Advanced",
+    "minutes": 6,
+    "example": "Branch & Flush",
+    "mode": "ooo",
+    "watch": [
+      "Find the branch redirect event.",
+      "Younger instructions are marked squashed.",
+      "Fetch resumes from the resolved path."
+    ],
+    "quiz": [
+      {
+        "question": "Which instructions are discarded after a misprediction?",
+        "options": [
+          "All retired instructions",
+          "Instructions younger than the branch",
+          "Only stores"
+        ],
+        "correct": 1,
+        "explanation": "Recovery removes younger speculative instructions while preserving older work."
+      },
+      {
+        "question": "Where does fetch continue?",
+        "options": [
+          "Always PC zero",
+          "The resolved control-flow target or fallthrough",
+          "The last physical register"
+        ],
+        "correct": 1,
+        "explanation": "The frontend restarts from the actual next PC."
+      }
+    ]
+  },
+  {
+    "id": "precise-faults",
+    "title": "Precise retirement and faults",
+    "description": "Retirement is single-width and ordered. Misaligned word operations record a fatal fault; OoO reports it only at ROB head so older work commits and younger work cannot commit. Trap handlers and CSRs are unsupported.",
+    "difficulty": "Advanced",
+    "minutes": 6,
+    "example": "Load-Use Hazard",
+    "mode": "ooo",
+    "source": "ADDI x1,x0,9\nSW x1,0(x0)\nLW x0,1(x0)\nSW x1,4(x0)",
+    "watch": [
+      "The aligned older store can retire.",
+      "The misaligned load records a fatal fault.",
+      "The younger store cannot become architectural."
+    ],
+    "quiz": [
+      {
+        "question": "When is an out-of-order fault reported architecturally?",
+        "options": [
+          "At fetch",
+          "When the faulting instruction reaches the ROB head",
+          "After all younger stores retire"
+        ],
+        "correct": 1,
+        "explanation": "Reporting at the head preserves older committed effects and blocks younger retirement."
+      },
+      {
+        "question": "Is a misaligned load into x0 ignored?",
+        "options": [
+          "Yes, x0 discards every fault",
+          "No, the memory access can still fault"
+        ],
+        "correct": 1,
+        "explanation": "Discarding a destination value does not remove the access or its alignment check."
+      }
+    ]
+  },
+  {
+    "id": "ipc-and-cpi",
+    "title": "CPI and IPC",
+    "description": "CPI is elapsed clocks divided by retired instructions. IPC is retired instructions divided by elapsed clocks. Fill, drain, stalls and recovery affect both; they describe this simulation, not silicon measurements.",
+    "difficulty": "Beginner",
+    "minutes": 4,
+    "example": "Independent Instructions",
+    "mode": "ooo",
+    "watch": [
+      "IPC divides retired instructions by elapsed clocks.",
+      "CPI divides elapsed clocks by retired instructions.",
+      "Fill, drain, stalls and recovery affect both."
+    ],
+    "quiz": [
+      {
+        "question": "A run retires 8 instructions in 16 clocks. Its IPC is\u2026",
+        "options": [
+          "2.0",
+          "0.5",
+          "16.0"
+        ],
+        "correct": 1,
+        "explanation": "IPC is 8 divided by 16, or 0.5."
+      },
+      {
+        "question": "Do these cycle counts measure a physical processor?",
+        "options": [
+          "Yes",
+          "No, they describe this educational model"
+        ],
+        "correct": 1,
+        "explanation": "These results belong to the simulation, not a silicon benchmark."
+      }
+    ]
+  },
+  {
+    "id": "memory-ordering",
+    "title": "Memory-ordering model",
+    "description": "All loads and stores wait for older memory operations to retire. Stores update sparse, zero-initialized word memory only at retirement. There is no cache, alias speculation or store-to-load forwarding.",
+    "difficulty": "Advanced",
+    "minutes": 6,
+    "example": "Memory Dependencies",
+    "mode": "ooo",
+    "watch": [
+      "The first load must observe the older store.",
+      "A younger load waits for older memory operations to retire.",
+      "There is no cache or store-to-load forwarding."
+    ],
+    "quiz": [
+      {
+        "question": "When do stores change architectural memory?",
+        "options": [
+          "At retirement",
+          "At fetch",
+          "At rename"
+        ],
+        "correct": 0,
+        "explanation": "Stores become architectural only when they retire."
+      },
+      {
+        "question": "Can a load bypass an older memory operation in this model?",
+        "options": [
+          "Yes, if the addresses look different",
+          "No, memory ordering is conservative"
+        ],
+        "correct": 1,
+        "explanation": "Every load/store waits for older memory operations to retire."
+      }
+    ]
+  }
+]

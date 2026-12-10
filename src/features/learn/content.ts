@@ -1,4 +1,3 @@
-import type {ExampleName} from '../../engine/programs';
 import type {Mode} from '../../engine/simulator';
 import {concepts} from './concepts';
 export type Quiz = {question: string; options: string[]; correct: number; explanation: string};
@@ -8,7 +7,7 @@ export type Lesson = {
   description: string;
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   minutes: number;
-  example: ExampleName;
+  example: string;
   mode: Mode;
   watch: string[];
   quiz: Quiz[];

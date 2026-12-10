@@ -1,0 +1,134 @@
+[
+  {
+    "instruction": "ADD / SUB",
+    "format": "rd, rs1, rs2",
+    "description": "32-bit addition or subtraction",
+    "example": "ADD x3,x1,x2"
+  },
+  {
+    "instruction": "AND / OR / XOR",
+    "format": "rd, rs1, rs2",
+    "description": "Bitwise logical operations",
+    "example": "XOR x3,x1,x2"
+  },
+  {
+    "instruction": "SLL / SRL / SRA",
+    "format": "rd, rs1, rs2",
+    "description": "Shift by the low 5 bits of rs2; SRA sign-fills",
+    "example": "SRA x3,x1,x2"
+  },
+  {
+    "instruction": "SLLI / SRLI / SRAI",
+    "format": "rd, rs1, shamt",
+    "description": "Shift by a 5-bit immediate; SRAI sign-fills",
+    "example": "SRLI x3,x1,4"
+  },
+  {
+    "instruction": "SLT / SLTU",
+    "format": "rd, rs1, rs2",
+    "description": "Set rd to 1 if rs1 < rs2 (signed for SLT, unsigned for SLTU), else 0",
+    "example": "SLTU x3,x1,x2"
+  },
+  {
+    "instruction": "LUI",
+    "format": "rd, imm20",
+    "description": "Load a 20-bit immediate into the upper 20 bits of rd (lower 12 bits zero)",
+    "example": "LUI x1,0x12345"
+  },
+  {
+    "instruction": "AUIPC",
+    "format": "rd, imm20",
+    "description": "Add a 20-bit immediate shifted left 12 to the current PC",
+    "example": "AUIPC x1,0x1000"
+  },
+  {
+    "instruction": "LB / LBU",
+    "format": "rd, offset12(rs1)",
+    "description": "Load a signed/unsigned byte from memory",
+    "example": "LBU x2,0(x1)"
+  },
+  {
+    "instruction": "LH / LHU",
+    "format": "rd, offset12(rs1)",
+    "description": "Load a signed/unsigned halfword from memory",
+    "example": "LH x2,0(x1)"
+  },
+  {
+    "instruction": "SB / SH",
+    "format": "rs2, offset12(rs1)",
+    "description": "Store a byte or halfword to memory",
+    "example": "SH x2,0(x1)"
+  },
+  {
+    "instruction": "ADDI",
+    "format": "rd, rs1, imm12",
+    "description": "Add a signed 12-bit immediate",
+    "example": "ADDI x1,x0,12"
+  },
+  {
+    "instruction": "MUL",
+    "format": "rd, rs1, rs2",
+    "description": "Low 32 bits of a product",
+    "example": "MUL x3,x1,x2"
+  },
+  {
+    "instruction": "LW",
+    "format": "rd, offset12(rs1)",
+    "description": "Load an aligned 32-bit word",
+    "example": "LW x2,0(x1)"
+  },
+  {
+    "instruction": "SW",
+    "format": "rs2, offset12(rs1)",
+    "description": "Store a word at retirement",
+    "example": "SW x2,0(x1)"
+  },
+  {
+    "instruction": "BEQ / BNE",
+    "format": "rs1, rs2, label",
+    "description": "Branch if equal / not equal",
+    "example": "BNE x1,x2,loop"
+  },
+  {
+    "instruction": "JAL",
+    "format": "rd, label",
+    "description": "Jump and write the return address",
+    "example": "JAL x1,finish"
+  },
+  {
+    "instruction": "JALR",
+    "format": "rd, offset12(rs1)",
+    "description": "Jump to rs1 + offset with bit 0 cleared and write the return address",
+    "example": "JALR x1,0(x5)"
+  },
+  {
+    "instruction": "NOP",
+    "format": "\u2014",
+    "description": "No effect; still retires",
+    "example": "NOP"
+  },
+  {
+    "instruction": "LI (pseudo)",
+    "format": "rd, imm12",
+    "description": "Load an immediate through ADDI rd,x0,imm12",
+    "example": "LI a0,7"
+  },
+  {
+    "instruction": "MV (pseudo)",
+    "format": "rd, rs",
+    "description": "Copy a register through ADD rd,rs,x0",
+    "example": "MV a0,a1"
+  },
+  {
+    "instruction": "J (pseudo)",
+    "format": "label",
+    "description": "Jump through JAL x0,label",
+    "example": "J end"
+  },
+  {
+    "instruction": "RET (pseudo)",
+    "format": "\u2014",
+    "description": "Return through ra using JALR x0,0(ra)",
+    "example": "RET"
+  }
+]

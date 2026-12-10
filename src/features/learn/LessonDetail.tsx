@@ -4,20 +4,21 @@ import {Button} from '../../components/ui/Button';
 import {settingsStore, useSettings} from '../../state/settingsStore';
 import {simulationActions, simulationStore} from '../../state/simulationStore';
 import {uiStore} from '../../state/uiStore';
-import {EXAMPLES} from '../../engine/programs';
+import {EXAMPLES_INDEX, type ExampleName} from '../../engine/programs';
 import {DEFAULT_CONFIG} from '../../cpu/ooo/engine';
 import {navigate} from '../../app/router';
 import {LESSONS, type Lesson} from './content';
 import {MiniProcessor} from './MiniProcessor';
 
-export function LessonDetail({lesson}: {lesson: Lesson}) {
+export function LessonDetail({lesson}: {lesson: Lesson & {example: ExampleName}}) {
   const {completedLessons} = useSettings();
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const complete = completedLessons.includes(lesson.id),
     passed = lesson.quiz.every((quiz, index) => answers[index] === quiz.correct);
   const next = LESSONS[LESSONS.findIndex(item => item.id === lesson.id) + 1];
   const tryIt = () => {
-    const source = lesson.source ?? EXAMPLES[lesson.example];
+    const exampleKey = lesson.example as ExampleName;
+    const source = lesson.source ?? EXAMPLES_INDEX[exampleKey];
     simulationActions.restore({
       ...simulationStore.get(),
       code: source,

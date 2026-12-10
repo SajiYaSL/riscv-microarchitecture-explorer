@@ -1,0 +1,67 @@
+[
+  {
+    "term": "ROB",
+    "name": "Reorder buffer",
+    "definition": "Keeps instructions in program age order so completed work retires precisely, one head entry at a time."
+  },
+  {
+    "term": "PRF",
+    "name": "Physical register file",
+    "definition": "Stores the values and readiness of physical registers used by speculative instructions."
+  },
+  {
+    "term": "RAT",
+    "name": "Register alias table",
+    "definition": "Maps architectural register names such as x1 to their latest speculative physical writers."
+  },
+  {
+    "term": "IPC",
+    "name": "Instructions per cycle",
+    "definition": "Retired instructions divided by elapsed clocks. Fill, drain, stalls, and recovery are included."
+  },
+  {
+    "term": "CPI",
+    "name": "Cycles per instruction",
+    "definition": "Elapsed clocks divided by retired instructions. The app shows a dash when no instruction has retired."
+  },
+  {
+    "term": "RAW",
+    "name": "Read after write",
+    "definition": "A true dependency: a consumer needs a value from an older producer."
+  },
+  {
+    "term": "WAR",
+    "name": "Write after read",
+    "definition": "A name dependency where a younger writer could overwrite a name an older reader still needs. Renaming protects the older source."
+  },
+  {
+    "term": "WAW",
+    "name": "Write after write",
+    "definition": "A name dependency between writers to the same architectural register. Renaming gives each writer a separate physical destination."
+  },
+  {
+    "term": "Squash",
+    "name": "Discard speculative work",
+    "definition": "Remove younger wrong-path operations during recovery so their effects never become architectural."
+  },
+  {
+    "term": "Retire",
+    "name": "Commit in program order",
+    "definition": "Make a completed instruction's effects architectural. In this model, only one instruction can retire per clock."
+  },
+  {
+    "term": "Issue",
+    "name": "Send ready work to execution",
+    "definition": "Select a ready instruction with an available execution unit. Out-of-order selection uses the oldest ready instruction."
+  },
+  {
+    "term": "Forwarding",
+    "name": "Bypass an available result",
+    "definition": "Supply a computed value directly to a consumer before normal register-file writeback."
+  },
+  {
+    "term": "LSQ",
+    "name": "Load / store queue",
+    "definition": "Tracks memory operations. This model waits for older memory operations to retire before executing a younger one."
+  }
+]

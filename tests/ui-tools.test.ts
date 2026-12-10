@@ -6,7 +6,7 @@ import {DEFAULT_WORKSPACE} from '../src/state/simulationStore';
 import {LESSONS} from '../src/features/learn/content';
 import {assemble} from '../src/engine/assembler';
 import {simulate} from '../src/engine/simulator';
-import {EXAMPLES} from '../src/engine/programs';
+import {EXAMPLES_INDEX} from '../src/engine/programs';
 
 describe('professional tools', () => {
   it('matches every query word across command names and categories', () => {
@@ -32,7 +32,7 @@ describe('professional tools', () => {
     expect(csv).toContain('"-7"');
   });
   it('exports wrong-path instructions as well as retired trace rows', () => {
-    const sim = simulate(assemble(EXAMPLES['Branch & Flush']), 'ooo');
+    const sim = simulate(assemble(EXAMPLES_INDEX['Branch & Flush']), 'ooo');
     const rows = traceRows(sim);
     expect(rows.some(row => row.squash !== null)).toBe(true);
     expect(rows.filter(row => row.retire !== null).length).toBe(sim.retired);
@@ -48,7 +48,7 @@ describe('learning content', () => {
   it('provides runnable examples and two valid checks for every lesson', () => {
     expect(new Set(LESSONS.map(lesson => lesson.id)).size).toBe(13);
     for (const lesson of LESSONS) {
-      expect(() => assemble(lesson.source ?? EXAMPLES[lesson.example])).not.toThrow();
+      expect(() => assemble(lesson.source ?? EXAMPLES_INDEX[lesson.example])).not.toThrow();
       expect(lesson.quiz).toHaveLength(2);
       for (const quiz of lesson.quiz) expect(quiz.options[quiz.correct]).toBeTruthy();
     }

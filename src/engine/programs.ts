@@ -82,7 +82,9 @@ ADDI x1, x1, 1
 BNE  x1, x2, loop
 ADD  x4, x3, x0`,
 } as const;
+
 export type ExampleName = keyof typeof EXAMPLES;
+export const EXAMPLES_INDEX: Record<string, string> = EXAMPLES as Record<string, string>;
 
 export const EXPLANATIONS: Record<ExampleName, string> = {
   'Data Hazards':

@@ -2,12 +2,15 @@ import {useMemo, useState} from 'react';
 import {ArrowRight, RotateCcw} from 'lucide-react';
 import {assemble} from '../../engine/assembler';
 import {simulate} from '../../engine/simulator';
-import {EXAMPLES} from '../../engine/programs';
+import {EXAMPLES_INDEX, type ExampleName} from '../../engine/programs';
 import {Button} from '../../components/ui/Button';
 import type {Lesson} from './content';
 
 export function MiniProcessor({lesson}: {lesson: Lesson}) {
-  const sim = useMemo(() => simulate(assemble(lesson.source ?? EXAMPLES[lesson.example]), lesson.mode), [lesson]);
+  const sim = useMemo(
+    () => simulate(assemble(lesson.source ?? EXAMPLES_INDEX[lesson.example as ExampleName]), lesson.mode),
+    [lesson],
+  );
   const [cycle, setCycle] = useState(0);
   const pipeline = sim.snapshots?.[Math.min(cycle, sim.totalCycles)],
     ooo = sim.oooSnapshots?.[Math.min(cycle, sim.totalCycles)];

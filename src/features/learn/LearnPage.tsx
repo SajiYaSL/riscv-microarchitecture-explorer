@@ -1,9 +1,10 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, Search} from 'lucide-react';
 import {useRoute} from '../../app/router';
 import {useSettings} from '../../state/settingsStore';
-import {LESSONS, GLOSSARY, ASSEMBLY_REFERENCE} from './content';
 import {LessonDetail} from './LessonDetail';
+import type {ExampleName} from '../../engine/programs';
+import type {Lesson, GlossaryTerm, AssemblyReferenceEntry} from './data/types';
 
 export default function LearnPage() {
   const route = useRoute();
@@ -11,11 +12,54 @@ export default function LearnPage() {
   const [query, setQuery] = useState(''),
     [difficulty, setDifficulty] = useState('All levels'),
     [referenceQuery, setReferenceQuery] = useState('');
-  if (route.lessonId === 'glossary') return <Glossary />;
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
+  const [assemblyRef, setAssemblyRef] = useState<AssemblyReferenceEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        setLoading(true);
+        const [lessonsRes, glossaryRes, assemblyRefRes] = await Promise.all([
+          fetch('/learn-data/lessons.json').then(r => r.json()),
+          fetch('/learn-data/glossary.json').then(r => r.json()),
+          fetch('/learn-data/assembly-reference.json').then(r => r.json()),
+        ]);
+        setLessons(lessonsRes);
+        setGlossary(glossaryRes);
+        setAssemblyRef(assemblyRefRes);
+      } catch (e) {
+        setError('Failed to load lesson data');
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="page-heading">
+        <div className="loading-spinner" aria-label="Loading lessons…" />
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="empty-state">
+        <h2>Failed to load lessons</h2>
+        <p>{error}</p>
+      </div>
+    );
+  }
+  if (route.lessonId === 'glossary') return <Glossary glossary={glossary} />;
   if (route.lessonId) {
-    const lesson = LESSONS.find(item => item.id === route.lessonId);
+    const lesson = lessons.find(item => item.id === route.lessonId);
     return lesson ? (
-      <LessonDetail key={lesson.id} lesson={lesson} />
+      <LessonDetail key={lesson.id} lesson={lesson as Lesson & {example: ExampleName}} />
     ) : (
       <div className="empty-state">
         <h1>We haven’t written that lesson yet.</h1>
@@ -23,8 +67,8 @@ export default function LearnPage() {
       </div>
     );
   }
-  const completed = LESSONS.filter(lesson => completedLessons.includes(lesson.id)).length;
-  const filtered = LESSONS.filter(
+  const completed = lessons.filter(lesson => completedLessons.includes(lesson.id)).length;
+  const filtered = lessons.filter(
     lesson =>
       `${lesson.title} ${lesson.description}`.toLowerCase().includes(query.toLowerCase()) &&
       (difficulty === 'All levels' || lesson.difficulty === difficulty),
@@ -55,11 +99,11 @@ export default function LearnPage() {
           <div>
             <strong>{completed ? 'You’re making connections.' : 'Every expert starts somewhere.'}</strong>
             <span>
-              {completed} of {LESSONS.length} lessons complete · progress saved on this device
+              {completed} of {lessons.length} lessons complete · progress saved on this device
             </span>
           </div>
         </div>
-        <progress value={completed} max={LESSONS.length} aria-label="Completed lessons" />
+        <progress value={completed} max={lessons.length} aria-label="Completed lessons" />
       </div>
       <div className="learning-filters">
         <label className="search-field">
@@ -86,7 +130,7 @@ export default function LearnPage() {
                 {completedLessons.includes(lesson.id) ? (
                   <CheckCircle2 size={22} />
                 ) : (
-                  String(LESSONS.indexOf(lesson) + 1).padStart(2, '0')
+                  String(lessons.indexOf(lesson) + 1).padStart(2, '0')
                 )}
               </span>
               <span
@@ -143,16 +187,16 @@ export default function LearnPage() {
               </tr>
             </thead>
             <tbody>
-              {ASSEMBLY_REFERENCE.filter(row =>
-                Object.values(row).join(' ').toLowerCase().includes(referenceQuery.toLowerCase()),
-              ).map(row => (
-                <tr key={row.instruction}>
-                  <th scope="row">{row.instruction}</th>
-                  <td className="mono">{row.format}</td>
-                  <td>{row.description}</td>
-                  <td className="mono">{row.example}</td>
-                </tr>
-              ))}
+              {assemblyRef
+                .filter(row => Object.values(row).join(' ').toLowerCase().includes(referenceQuery.toLowerCase()))
+                .map(row => (
+                  <tr key={row.instruction}>
+                    <th scope="row">{row.instruction}</th>
+                    <td className="mono">{row.format}</td>
+                    <td>{row.description}</td>
+                    <td className="mono">{row.example}</td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -171,9 +215,9 @@ export default function LearnPage() {
     </>
   );
 }
-function Glossary() {
+function Glossary({glossary}: {glossary: GlossaryTerm[]}) {
   const [query, setQuery] = useState(() => new URLSearchParams(location.hash.split('?')[1]).get('term') ?? '');
-  const filtered = GLOSSARY.filter(item =>
+  const filtered = glossary.filter(item =>
     `${item.term} ${item.name} ${item.definition}`.toLowerCase().includes(query.toLowerCase()),
   );
   return (
