@@ -34,6 +34,7 @@ describe('assembly editor support', () => {
       'Jump to a register-relative address and write the return address.',
     );
     expect(tokenHelp('SRAI x1,x2,4', 1, 'SRAI x1,x2,4')).toBe('Arithmetic right shift by a 5-bit immediate.');
+    expect(tokenHelp('SLTU x1,x2,x3', 1, 'SLTU x1,x2,x3')).toBe('Set rd to 1 if rs1 < rs2 (unsigned), else 0.');
   });
 
   it('offers mnemonic, register, alias, and label completions', () => {
@@ -45,6 +46,7 @@ describe('assembly editor support', () => {
     expect(completionCandidates('target: NOP\nJ ', 1, 2).map(item => item.text)).toContain('target');
     expect(completionCandidates('JAL', 0, 3).map(item => item.text)).toEqual(['JAL', 'JALR']);
     expect(completionCandidates('SLL', 0, 3).map(item => item.text)).toEqual(['SLL', 'SLLI']);
+    expect(completionCandidates('SLT', 0, 3).map(item => item.text)).toEqual(['SLT', 'SLTU']);
   });
 
   it('converts between text offsets and line/column positions', () => {

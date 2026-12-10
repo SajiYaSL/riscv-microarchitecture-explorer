@@ -481,6 +481,12 @@ export const ASSEMBLY_REFERENCE = [
     example: 'SRLI x3,x1,4',
   },
   {
+    instruction: 'SLT / SLTU',
+    format: 'rd, rs1, rs2',
+    description: 'Set rd to 1 if rs1 < rs2 (signed for SLT, unsigned for SLTU), else 0',
+    example: 'SLTU x3,x1,x2',
+  },
+  {
     instruction: 'ADDI',
     format: 'rd, rs1, imm12',
     description: 'Add a signed 12-bit immediate',

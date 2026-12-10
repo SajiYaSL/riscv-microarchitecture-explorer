@@ -60,6 +60,8 @@ JALR tests cover standard `rd, offset(rs1)` parsing, signed 12-bit bounds, link
 writes, bit-0 clearing, and recovery when its target is unknown during fetch.
 Shift tests cover register and immediate forms, 5-bit amount masking, signed
 SRA/SRAI fill, logical SRL/SRLI fill, and configured ALU latency.
+SLT/SLTU tests cover signed and unsigned less-than comparisons, zero/one results,
+and differential verification across resource configurations.
 The user-supplied CPU verification program has a dedicated regression: the
 undefined `wrong_path` target is rejected, and the corrected program retires
 17 instructions with expected register values, memory[64] = 30 and final PC 76
@@ -90,7 +92,7 @@ screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **130 passed**, thirteen files, including the original engine tests, editor support helpers, timeline event explanations, performance breakdown helpers, and settings migration.
+- `npm test`: **134 passed**, thirteen files, including the original engine tests, editor support helpers, timeline event explanations, performance breakdown helpers, and settings migration.
 - `npm run build`: successful strict TypeScript and static Vite build.
 - Charts are dynamically split from the initial application bundle; the token-based Performance chart chunk is **4.9 KB gzip** after removing Recharts.
 - `npm run test:browser`: **159 passed** across Chromium, Firefox, and WebKit,

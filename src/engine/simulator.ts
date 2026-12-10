@@ -107,6 +107,12 @@ export function executeProgram(
       case 'SRAI':
         value = a >> ins.imm!;
         break;
+      case 'SLT':
+        value = int(a < b ? 1 : 0);
+        break;
+      case 'SLTU':
+        value = int(a >>> 0 < b >>> 0 ? 1 : 0);
+        break;
       case 'MUL':
         value = Math.imul(a, b);
         break;

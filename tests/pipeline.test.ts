@@ -74,6 +74,12 @@ describe('independent cycle-level pipeline', () => {
     expect(h.at(-1)!.registers[3]).toBe(0);
     expect(h.at(-1)!.registers[4]).toBe(5);
   });
+  it('matches the interpreter for SLT and SLTU', () => {
+    const code = 'ADDI x1,x0,-5\nADDI x2,x0,10\nSLT x3,x1,x2\nSLTU x4,x1,x2\nSLT x5,x2,x1\nSLTU x6,x2,x1';
+    differential(code);
+    const s = run(code).at(-1)!;
+    expect(s.registers.slice(3, 7)).toEqual([1, 0, 0, 1]);
+  });
   it('matches the interpreter for register and immediate shifts', () => {
     const code =
       'ADDI x1,x0,-8\nADDI x2,x0,35\nSLL x3,x1,x2\nSRL x4,x1,x2\nSRA x5,x1,x2\nSLLI x6,x1,1\nSRLI x7,x1,1\nSRAI x8,x1,1';

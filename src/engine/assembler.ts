@@ -12,6 +12,8 @@ export type Op =
   | 'SLLI'
   | 'SRLI'
   | 'SRAI'
+  | 'SLT'
+  | 'SLTU'
   | 'MUL'
   | 'LW'
   | 'SW'
@@ -45,6 +47,8 @@ const ops = new Set([
   'SLLI',
   'SRLI',
   'SRAI',
+  'SLT',
+  'SLTU',
   'MUL',
   'LW',
   'SW',
@@ -186,6 +190,8 @@ export function assemble(source: string): Program {
       SLLI: 3,
       SRLI: 3,
       SRAI: 3,
+      SLT: 3,
+      SLTU: 3,
       MUL: 3,
       LW: 2,
       SW: 2,
@@ -197,7 +203,7 @@ export function assemble(source: string): Program {
     };
     if (operands.length !== arity[op])
       fail(line, mnemonicColumn, `${op} expects ${arity[op]} operand(s), got ${operands.length}`);
-    if (['ADD', 'SUB', 'AND', 'OR', 'XOR', 'SLL', 'SRL', 'SRA', 'MUL'].includes(op)) {
+    if (['ADD', 'SUB', 'AND', 'OR', 'XOR', 'SLL', 'SRL', 'SRA', 'SLT', 'SLTU', 'MUL'].includes(op)) {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.rs1 = reg(operands[1], line, operandColumns[1]);
       ins.rs2 = reg(operands[2], line, operandColumns[2]);

@@ -127,6 +127,15 @@ describe('assembler and ISA oracle', () => {
     expect(t.registers[7]).toBe(1);
     expect(t.registers[8]).toBe(-1);
   });
+  it('executes SLT and SLTU with signed and unsigned comparison', () => {
+    const t = executeProgram(
+      assemble('ADDI x1,x0,-5\nADDI x2,x0,10\nSLT x3,x1,x2\nSLTU x4,x1,x2\nSLT x5,x2,x1\nSLTU x6,x2,x1'),
+    );
+    expect(t.registers[3]).toBe(1);
+    expect(t.registers[4]).toBe(0);
+    expect(t.registers[5]).toBe(0);
+    expect(t.registers[6]).toBe(1);
+  });
   it('parses shift immediates and rejects invalid amounts', () => {
     expect(assemble('SLLI x1,x2,0x1f').instructions[0]).toMatchObject({op: 'SLLI', rd: 1, rs1: 2, imm: 31});
     expect(() => assemble('SLLI x1,x2,32')).toThrow(/shift amount/);

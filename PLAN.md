@@ -197,7 +197,16 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 - Implementation: shifts follow the ALU path; 130 unit and 159 browser tests
   pass; initial JS 103.6 KB gzip.
 
-- [ ] ISA growth in stages: `SLT`, `LUI`/`AUIPC`, byte/half accesses, then a
+### M5.3 Add SLT/SLTU
+
+- [x] Add `SLT rd, rs1, rs2` (signed) and `SLTU rd, rs1, rs2` (unsigned)
+      producing 1/0.
+- [x] Implement in interpreter, in-order, and OoO engines; follow ALU path.
+- Verify: signed vs unsigned edge cases, differential execution, editor
+  help/completion, and docs.
+- Implementation: 134 unit and 159 browser tests pass; initial JS 103.6 KB gzip.
+
+- [ ] ISA growth in stages: `LUI`/`AUIPC`, byte/half accesses, then a
       minimal trap/CSR story. Update model docs each time.
 - [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
 - [ ] Add an explicit "export all my work" safety action.
@@ -235,3 +244,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-10 | M4.2 progressive disclosure | done   | Replaced Guided/Expert with a saved Explanations toggle; all tabs and split view stay available, lesson and advanced metric rows disclose progressively, and legacy preferences migrate on read; 121 unit and 159 browser tests pass; initial JS 103.1 KB gzip                                                  |
 | 2026-12-10 | M5.1 JALR                   | done   | Added standard `JALR rd, offset(rs1)` with signed 12-bit bounds, link writes, and bit-0 target clearing; `ret` expands to `JALR x0,0(ra)`; OoO predicts fallthrough and recovers at resolution; 125 unit and 159 browser tests pass; initial JS 103.2 KB gzip                                                   |
 | 2026-12-10 | M5.2 shifts                 | done   | Added SLL/SRL/SRA and SLLI/SRLI/SRAI with 5-bit amount masking, zero/sign fill, ALU latency coverage, editor help, and differential verification; 130 unit and 159 browser tests pass; initial JS 103.6 KB gzip                                                                                                 |
+| 2026-12-10 | M5.3 SLT/SLTU               | done   | Added SLT (signed) and SLTU (unsigned) less-than comparisons producing 1/0; ALU path, editor help, differential verification; 134 unit and 159 browser tests pass; initial JS 103.6 KB gzip                                                                                                                     |

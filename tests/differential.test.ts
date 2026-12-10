@@ -52,6 +52,10 @@ describe('full-state differential verification', () => {
     expect(a.registers[3]).toBe(1);
     expect(a.registers[4]).toBe(-2147483648);
   });
+  it('verifies SLT and SLTU under resource configurations', () => {
+    for (const config of configs)
+      checkBoth('ADDI x1,x0,-5\nADDI x2,x0,10\nSLT x3,x1,x2\nSLTU x4,x1,x2\nSLT x5,x2,x1\nSLTU x6,x2,x1', config);
+  });
   it('verifies register and immediate shifts under resource configurations', () => {
     for (const config of configs)
       checkBoth(
