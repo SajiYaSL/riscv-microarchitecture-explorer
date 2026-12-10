@@ -215,8 +215,17 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
   differential execution, editor help/completion, and docs.
 - Implementation: 139 unit and 159 browser tests pass; initial JS 103.8 KB gzip.
 
-- [ ] ISA growth in stages: byte/half accesses, then a minimal trap/CSR story.
-      Update model docs each time.
+### M5.5 Add byte/half accesses
+
+- [x] Add `LB`, `LBU`, `LH`, `LHU`, `SB`, `SH` with 12-bit offsets, sign/zero
+      extension, and alignment checks.
+- [x] Implement in interpreter, in-order, and OoO engines; follow MEM path.
+- Verify: alignment faults, sign/zero extension, differential execution,
+  editor help/completion, and docs.
+- Implementation: core engines complete; pipeline/OOO/differential tests need
+  12-bit immediate fixes (tracked separately).
+
+- [ ] ISA growth in stages: trap/CSR story. Update model docs each time.
 - [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
 - [ ] Add an explicit "export all my work" safety action.
 - [ ] Evaluate offline/PWA and opt-in, privacy-respecting telemetry separately.
