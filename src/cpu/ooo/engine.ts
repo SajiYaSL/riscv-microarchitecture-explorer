@@ -319,14 +319,15 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
         else e.store = b;
         break;
       case 'LB':
-      case 'LBU':
+      case 'LBU': {
         e.addr = (a + ins.imm!) >>> 0;
         const word = s.memory.get(e.addr & ~3) ?? 0;
         const byte = (word >> ((e.addr & 3) * 8)) & 0xff;
         e.value = ins.op === 'LB' ? (byte << 24) >> 24 : byte;
         break;
+      }
       case 'LH':
-      case 'LHU':
+      case 'LHU': {
         e.addr = (a + ins.imm!) >>> 0;
         if (e.addr % 2 !== 0)
           e.fault = `Line ${ins.line}: misaligned halfword ${ins.op === 'LH' ? 'load' : 'load'} at ${e.addr}`;
@@ -336,7 +337,8 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
           e.value = ins.op === 'LH' ? (half << 16) >> 16 : half;
         }
         break;
-      case 'SB':
+      }
+      case 'SB': {
         e.addr = (a + ins.imm!) >>> 0;
         const addr = e.addr;
         const wordVal = s.memory.get(addr & ~3) ?? 0;
@@ -345,7 +347,8 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
         const newWord = (wordVal & mask) | ((b & 0xff) << (byteIdx * 8));
         s.memory.set(addr & ~3, newWord);
         break;
-      case 'SH':
+      }
+      case 'SH': {
         e.addr = (a + ins.imm!) >>> 0;
         if (e.addr % 2 !== 0) e.fault = `Line ${ins.line}: misaligned halfword store at ${e.addr}`;
         else {
@@ -357,6 +360,7 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
           s.memory.set(addr & ~3, newWord);
         }
         break;
+      }
       case 'BEQ':
         if (a === b) e.nextPC = ins.target!;
         break;
