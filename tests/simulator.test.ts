@@ -137,15 +137,15 @@ describe('assembler and ISA oracle', () => {
     expect(t.registers[6]).toBe(1);
   });
   it('executes LUI and AUIPC with upper immediates and PC-relative addressing', () => {
-    const t = executeProgram(assemble('LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0'));
-    expect(t.registers[1]).toBe(0x12345000);
+    const t = executeProgram(assemble('LUI x1,0x1235\nAUIPC x2,0x1000\nADDI x3,x0,0'));
+    expect(t.registers[1]).toBe(0x1235000);
     // AUIPC at PC 4 (second instruction) -> 4 + 0x1000000 = 0x1000004
     expect(t.registers[2]).toBe(0x1000004);
   });
   it('executes byte and halfword loads/stores with sign/zero extension', () => {
     const t = executeProgram(
       assemble(
-        'LUI x1,0x12345\nADDI x2,x0,0x100\nSB x2,0(x1)\nSH x2,2(x1)\nLB x3,0(x1)\nLBU x4,0(x1)\nLH x5,2(x1)\nLHU x6,2(x1)',
+        'LUI x1,0x1235\nADDI x2,x0,0x100\nSB x2,0(x1)\nSH x2,2(x1)\nLB x3,0(x1)\nLBU x4,0(x1)\nLH x5,2(x1)\nLHU x6,2(x1)',
       ),
     );
     expect(t.registers[3]).toBe(0x00); // SB stores low byte 0x00
@@ -155,7 +155,7 @@ describe('assembler and ISA oracle', () => {
     // Now store non-zero
     const t2 = executeProgram(
       assemble(
-        'LUI x1,0x12345\nADDI x2,x0,0x123\nSB x2,0(x1)\nSH x2,2(x1)\nLB x3,0(x1)\nLBU x4,0(x1)\nLH x5,2(x1)\nLHU x6,2(x1)',
+        'LUI x1,0x1235\nADDI x2,x0,0x123\nSB x2,0(x1)\nSH x2,2(x1)\nLB x3,0(x1)\nLBU x4,0(x1)\nLH x5,2(x1)\nLHU x6,2(x1)',
       ),
     );
     expect(t2.registers[3]).toBe(0x23);
