@@ -43,6 +43,36 @@ export type Simulation = {
   fault?: string;
 };
 const int = (n: number) => n | 0;
+const getByte = (mem: Map<number, number>, addr: number): number => {
+  const wordAddr = addr & ~3;
+  const word = mem.get(wordAddr) ?? 0;
+  const byteIdx = addr & 3;
+  return (word >> (byteIdx * 8)) & 0xff;
+};
+const getHalf = (mem: Map<number, number>, addr: number): number => {
+  const wordAddr = addr & ~3;
+  const word = mem.get(wordAddr) ?? 0;
+  const halfIdx = (addr & 2) >> 1;
+  return (word >> (halfIdx * 16)) & 0xffff;
+};
+const setByte = (mem: Map<number, number>, addr: number, val: number): void => {
+  const wordAddr = addr & ~3;
+  const word = mem.get(wordAddr) ?? 0;
+  const byteIdx = addr & 3;
+  const mask = ~(0xff << (byteIdx * 8));
+  const newWord = (word & mask) | ((val & 0xff) << (byteIdx * 8));
+  if (newWord === 0) mem.delete(addr & ~3);
+  else mem.set(addr & ~3, newWord);
+};
+const setHalf = (mem: Map<number, number>, addr: number, val: number): void => {
+  const wordAddr = addr & ~3;
+  const word = mem.get(wordAddr) ?? 0;
+  const halfIdx = (addr & 2) >> 1;
+  const mask = ~(0xffff << (halfIdx * 16));
+  const newWord = (word & mask) | ((val & 0xffff) << (halfIdx * 16));
+  if (newWord === 0) mem.delete(addr & ~3);
+  else mem.set(addr & ~3, newWord);
+};
 const reads = (ins: Instruction) => {
   const arr: number[] = [];
   if (ins.rs1 !== undefined && ins.rs1 !== 0) arr.push(ins.rs1);
@@ -138,6 +168,42 @@ export function executeProgram(
         }
         store = b;
         memory.set(addr, b);
+        break;
+      case 'LB':
+        addr = (a + (ins.imm ?? 0)) >>> 0;
+        value = (getByte(memory, addr) << 24) >> 24; // sign-extend 8-bit
+        break;
+      case 'LBU':
+        addr = (a + (ins.imm ?? 0)) >>> 0;
+        value = getByte(memory, addr);
+        break;
+      case 'LH':
+        addr = (a + (ins.imm ?? 0)) >>> 0;
+        if (addr % 2 !== 0) {
+          fault = `Line ${ins.line}: misaligned halfword load at ${addr}`;
+          break execution;
+        }
+        value = (getHalf(memory, addr) << 16) >> 16; // sign-extend 16-bit
+        break;
+      case 'LHU':
+        addr = (a + (ins.imm ?? 0)) >>> 0;
+        if (addr % 2 !== 0) {
+          fault = `Line ${ins.line}: misaligned halfword load at ${addr}`;
+          break execution;
+        }
+        value = getHalf(memory, addr);
+        break;
+      case 'SB':
+        addr = (a + (ins.imm ?? 0)) >>> 0;
+        setByte(memory, addr, b);
+        break;
+      case 'SH':
+        addr = (a + (ins.imm ?? 0)) >>> 0;
+        if (addr % 2 !== 0) {
+          fault = `Line ${ins.line}: misaligned halfword store at ${addr}`;
+          break execution;
+        }
+        setHalf(memory, addr, b);
         break;
       case 'BEQ':
       case 'BNE':

@@ -142,6 +142,27 @@ describe('assembler and ISA oracle', () => {
     // AUIPC at PC 4 (second instruction) -> 4 + 0x1000000 = 0x1000004
     expect(t.registers[2]).toBe(0x1000004);
   });
+  it('executes byte and halfword loads/stores with sign/zero extension', () => {
+    const t = executeProgram(
+      assemble(
+        'LUI x1,0x12345\nADDI x2,x0,0x100\nSB x2,0(x1)\nSH x2,2(x1)\nLB x3,0(x1)\nLBU x4,0(x1)\nLH x5,2(x1)\nLHU x6,2(x1)',
+      ),
+    );
+    expect(t.registers[3]).toBe(0x00); // SB stores low byte 0x00
+    expect(t.registers[4]).toBe(0x00);
+    expect(t.registers[5]).toBe(0x0100); // SH stores 0x0100 at offset 2
+    expect(t.registers[6]).toBe(0x0100);
+    // Now store non-zero
+    const t2 = executeProgram(
+      assemble(
+        'LUI x1,0x12345\nADDI x2,x0,0x123\nSB x2,0(x1)\nSH x2,2(x1)\nLB x3,0(x1)\nLBU x4,0(x1)\nLH x5,2(x1)\nLHU x6,2(x1)',
+      ),
+    );
+    expect(t2.registers[3]).toBe(0x23);
+    expect(t2.registers[4]).toBe(0x23);
+    expect(t2.registers[5]).toBe(0x0123);
+    expect(t2.registers[6]).toBe(0x0123);
+  });
   it('parses LUI/AUIPC immediates and rejects out-of-range', () => {
     expect(assemble('LUI x1,0xfffff').instructions[0]).toMatchObject({op: 'LUI', rd: 1, imm: 0xfffff});
     expect(() => assemble('LUI x1,0x100000')).toThrow(/LUI\/AUIPC immediate/);

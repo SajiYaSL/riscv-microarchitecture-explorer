@@ -102,6 +102,37 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
         if (mem.addr! % 4 !== 0)
           mem.fault = `Line ${mem.ins.line}: misaligned word ${mem.ins.op === 'LW' ? 'load' : 'store'} at ${mem.addr}`;
         else if (mem.ins.op === 'LW') mem.value = s.memory.get(mem.addr!) ?? 0;
+      } else if (mem.ins.op === 'LB' || mem.ins.op === 'LBU') {
+        const addr = mem.addr!;
+        const word = s.memory.get(addr & ~3) ?? 0;
+        const byte = (word >> ((addr & 3) * 8)) & 0xff;
+        mem.value = mem.ins.op === 'LB' ? (byte << 24) >> 24 : byte;
+      } else if (mem.ins.op === 'LH' || mem.ins.op === 'LHU') {
+        if (mem.addr! % 2 !== 0)
+          mem.fault = `Line ${mem.ins.line}: misaligned halfword ${mem.ins.op === 'LH' ? 'load' : 'load'} at ${mem.addr}`;
+        else {
+          const addr = mem.addr!;
+          const word = s.memory.get(addr & ~3) ?? 0;
+          const half = (word >> ((addr & 2) * 8)) & 0xffff;
+          mem.value = mem.ins.op === 'LH' ? (half << 16) >> 16 : half;
+        }
+      } else if (mem.ins.op === 'SB') {
+        const addr = mem.addr!;
+        const word = s.memory.get(addr & ~3) ?? 0;
+        const byteIdx = addr & 3;
+        const mask = ~(0xff << (byteIdx * 8));
+        const newWord = (word & mask) | ((mem.store! & 0xff) << (byteIdx * 8));
+        s.memory.set(addr & ~3, newWord);
+      } else if (mem.ins.op === 'SH') {
+        if (mem.addr! % 2 !== 0) mem.fault = `Line ${mem.ins.line}: misaligned halfword store at ${mem.addr}`;
+        else {
+          const addr = mem.addr!;
+          const word = s.memory.get(addr & ~3) ?? 0;
+          const halfIdx = (addr & 2) >> 1;
+          const mask = ~(0xffff << (halfIdx * 16));
+          const newWord = (word & mask) | ((mem.store! & 0xffff) << (halfIdx * 16));
+          s.memory.set(addr & ~3, newWord);
+        }
       }
       if (mem.fault) {
         s.fault = mem.fault;

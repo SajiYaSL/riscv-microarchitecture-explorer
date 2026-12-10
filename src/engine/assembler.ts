@@ -16,6 +16,12 @@ export type Op =
   | 'SLTU'
   | 'LUI'
   | 'AUIPC'
+  | 'LB'
+  | 'LBU'
+  | 'LH'
+  | 'LHU'
+  | 'SB'
+  | 'SH'
   | 'MUL'
   | 'LW'
   | 'SW'
@@ -53,6 +59,12 @@ const ops = new Set([
   'SLTU',
   'LUI',
   'AUIPC',
+  'LB',
+  'LBU',
+  'LH',
+  'LHU',
+  'SB',
+  'SH',
   'MUL',
   'LW',
   'SW',
@@ -198,6 +210,12 @@ export function assemble(source: string): Program {
       SLTU: 3,
       LUI: 2,
       AUIPC: 2,
+      LB: 2,
+      LBU: 2,
+      LH: 2,
+      LHU: 2,
+      SB: 2,
+      SH: 2,
       MUL: 3,
       LW: 2,
       SW: 2,
@@ -213,6 +231,24 @@ export function assemble(source: string): Program {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.rs1 = reg(operands[1], line, operandColumns[1]);
       ins.rs2 = reg(operands[2], line, operandColumns[2]);
+    } else if (op === 'LB' || op === 'LBU' || op === 'LH' || op === 'LHU') {
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      const match = /^(-?(?:0x[\da-f]+|\d+))\(([a-z0-9_]+)\)$/i.exec(operands[1]);
+      if (!match) fail(line, operandColumns[1], 'load operand must look like 0(x1)');
+      const base = operandColumns[1] + operands[1].indexOf(match![2]);
+      const offset = operandColumns[1] + operands[1].indexOf(match![1]);
+      ins.imm = num(match![1], line, offset);
+      ins.rs1 = reg(match![2], line, base);
+      if (ins.imm < -2048 || ins.imm > 2047) fail(line, offset, 'load immediate must fit signed 12 bits');
+    } else if (op === 'SB' || op === 'SH') {
+      ins.rs2 = reg(operands[0], line, operandColumns[0]);
+      const match = /^(-?(?:0x[\da-f]+|\d+))\(([a-z0-9_]+)\)$/i.exec(operands[1]);
+      if (!match) fail(line, operandColumns[1], 'store operand must look like 0(x1)');
+      const base = operandColumns[1] + operands[1].indexOf(match![2]);
+      const offset = operandColumns[1] + operands[1].indexOf(match![1]);
+      ins.imm = num(match![1], line, offset);
+      ins.rs1 = reg(match![2], line, base);
+      if (ins.imm < -2048 || ins.imm > 2047) fail(line, offset, 'store immediate must fit signed 12 bits');
     } else if (op === 'LUI' || op === 'AUIPC') {
       ins.rd = reg(operands[0], line, operandColumns[0]);
       ins.imm = num(operands[1], line, operandColumns[1]);

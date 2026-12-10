@@ -52,6 +52,20 @@ describe('full-state differential verification', () => {
     expect(a.registers[3]).toBe(1);
     expect(a.registers[4]).toBe(-2147483648);
   });
+  it('verifies byte/halfword memory ops under resource configurations', () => {
+    for (const config of configs)
+      checkBoth(
+        'LUI x1,0x12345
+ADDI x2,x0,0x123
+SB x2,0(x1)
+SH x2,2(x1)
+LB x3,0(x1)
+LBU x4,0(x1)
+LH x6,2(x1)
+LHU x7,2(x1)',
+        config,
+      );
+  });
   it('verifies LUI and AUIPC under resource configurations', () => {
     for (const config of configs) checkBoth('LUI x1,0x12345\nAUIPC x2,0x1000\nADDI x3,x0,0', config);
   });

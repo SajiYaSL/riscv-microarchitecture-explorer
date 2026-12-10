@@ -499,6 +499,24 @@ export const ASSEMBLY_REFERENCE = [
     example: 'AUIPC x1,0x1000',
   },
   {
+    instruction: 'LB / LBU',
+    format: 'rd, offset12(rs1)',
+    description: 'Load a signed/unsigned byte from memory',
+    example: 'LBU x2,0(x1)',
+  },
+  {
+    instruction: 'LH / LHU',
+    format: 'rd, offset12(rs1)',
+    description: 'Load a signed/unsigned halfword from memory',
+    example: 'LH x2,0(x1)',
+  },
+  {
+    instruction: 'SB / SH',
+    format: 'rs2, offset12(rs1)',
+    description: 'Store a byte or halfword to memory',
+    example: 'SH x2,0(x1)',
+  },
+  {
     instruction: 'ADDI',
     format: 'rd, rs1, imm12',
     description: 'Add a signed 12-bit immediate',
