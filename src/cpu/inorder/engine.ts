@@ -322,6 +322,9 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
             break;
           case 'NOP':
             break;
+          default:
+            l.fault = `Line ${ins.line}: illegal instruction ${ins.op}`;
+            break;
         }
         s.idex = l;
       }

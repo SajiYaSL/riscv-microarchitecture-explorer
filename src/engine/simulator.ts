@@ -285,6 +285,9 @@ export function executeProgram(
         break;
       case 'NOP':
         break;
+      default:
+        fault = `Line ${ins.line}: illegal instruction ${ins.op}`;
+        break;
     }
     const write = writes(ins);
     if (write !== undefined && value !== undefined) regs[write] = int(value);

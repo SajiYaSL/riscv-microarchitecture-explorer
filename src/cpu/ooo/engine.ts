@@ -406,6 +406,9 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
         break;
       case 'NOP':
         break;
+      default:
+        e.fault = `Line ${ins.line}: illegal instruction ${ins.op}`;
+        break;
     }
     e.status = 'complete';
     e.remaining = 0;
