@@ -220,10 +220,10 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 - [x] Add `LB`, `LBU`, `LH`, `LHU`, `SB`, `SH` with 12-bit offsets, sign/zero
       extension, and alignment checks.
 - [x] Implement in interpreter, in-order, and OoO engines; follow MEM path.
+- [x] Fixed in-order engine WB stage bug and unsigned 32-bit address handling.
 - Verify: alignment faults, sign/zero extension, differential execution,
   editor help/completion, and docs.
-- Implementation: core engines complete; pipeline/OOO/differential tests need
-  12-bit immediate fixes (tracked separately).
+- Implementation: 143 unit and 159 browser tests pass; initial JS 105.1 KB gzip.
 
 - [ ] ISA growth in stages: trap/CSR story. Update model docs each time.
 - [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
@@ -264,3 +264,4 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-10 | M5.2 shifts                 | done   | Added SLL/SRL/SRA and SLLI/SRLI/SRAI with 5-bit amount masking, zero/sign fill, ALU latency coverage, editor help, and differential verification; 130 unit and 159 browser tests pass; initial JS 103.6 KB gzip                                                                                                 |
 | 2026-12-10 | M5.3 SLT/SLTU               | done   | Added SLT (signed) and SLTU (unsigned) less-than comparisons producing 1/0; ALU path, editor help, differential verification; 134 unit and 159 browser tests pass; initial JS 103.6 KB gzip                                                                                                                     |
 | 2026-12-10 | M5.4 LUI/AUIPC              | done   | Added LUI (load upper immediate) and AUIPC (add upper immediate to PC) with 20-bit unsigned immediates; ALU path, editor help, differential verification; 139 unit and 159 browser tests pass; initial JS 103.8 KB gzip                                                                                         |
+| 2026-12-10 | M5.5 byte/half              | done   | Added LB/LBU/LH/LHU/SB/SH with alignment checks, sign/zero extension, MEM path; fixed in-order engine WB bug and unsigned address handling; 143 unit and 159 browser tests pass; initial JS 105.1 KB gzip                                                                                                       |
