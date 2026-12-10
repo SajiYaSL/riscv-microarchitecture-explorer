@@ -56,7 +56,7 @@ An assembly-level RV32I subset plus low-word MUL, not machine instruction binary
 decoding, full RV32I/M, RV64, RTL cycle accuracy, or silicon performance modeling.
 Source accepts ABI register aliases and expands `li`, `mv`, `j`, `ret`, and
 `nop` before execution while preserving the original instruction text; `ret`
-uses an indirect JAL through `ra`.
+uses `JALR x0,0(ra)`.
 Memory addresses wrap to unsigned 32-bit values. Word storage exposes no byte
 endianness. Static instructions begin at PC 0 in a separate instruction array;
 stores cannot modify instruction memory. All implementation and examples are

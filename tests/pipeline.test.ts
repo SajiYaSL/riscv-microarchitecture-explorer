@@ -65,6 +65,15 @@ describe('independent cycle-level pipeline', () => {
     differential('ADDI x1,x0,-0x10\nJAL x2,target\nADDI x1,x0,0\ntarget: ADD x3,x2,x1');
     expect(assemble('ADDI x1,x0,-0x10').instructions[0].imm).toBe(-16);
   });
+  it('redirects for JALR indirect targets and clears bit 0', () => {
+    const code = 'ADDI x1,x0,13\nJALR x2,0(x1)\nADDI x3,x0,99\nADDI x4,x0,5';
+    differential(code);
+    const h = run(code);
+    expect(h.some(s => s.events.some(e => e.kind === 'flush'))).toBe(true);
+    expect(h.at(-1)!.registers[2]).toBe(8);
+    expect(h.at(-1)!.registers[3]).toBe(0);
+    expect(h.at(-1)!.registers[4]).toBe(5);
+  });
   it('keeps x0 zero but still faults on a load into x0 with precise older effects', () => {
     const h = run('ADDI x1,x0,9\nSW x1,0(x0)\nLW x0,1(x0)\nSW x1,4(x0)');
     const s = h.at(-1)!;

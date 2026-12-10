@@ -17,11 +17,12 @@ const MNEMONICS = [
   {name: 'BEQ', help: 'Branch when two registers are equal.'},
   {name: 'BNE', help: 'Branch when two registers differ.'},
   {name: 'JAL', help: 'Jump to a label and write the return address.'},
+  {name: 'JALR', help: 'Jump to a register-relative address and write the return address.'},
   {name: 'NOP', help: 'No operation; still retires.'},
   {name: 'LI', help: 'Load an immediate. Pseudo for ADDI rd,x0,imm.'},
   {name: 'MV', help: 'Copy a register. Pseudo for ADD rd,rs,x0.'},
   {name: 'J', help: 'Jump without writing a return address. Pseudo for JAL x0,label.'},
-  {name: 'RET', help: 'Return through ra. Pseudo for an indirect JAL.'},
+  {name: 'RET', help: 'Return through ra. Pseudo for JALR x0,0(ra).'},
 ];
 const aliasByNumber = new Map<number, string>(Object.entries(REGISTER_ALIASES).map(([name, number]) => [number, name]));
 const labelPattern = /([A-Za-z_]\w*):/g;

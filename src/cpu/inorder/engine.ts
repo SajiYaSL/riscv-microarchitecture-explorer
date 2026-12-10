@@ -202,7 +202,11 @@ export function step(program: Program, old: Snapshot, timing: InorderTiming = de
             break;
           case 'JAL':
             l.value = ins.pc + 4;
-            l.nextPC = ins.target ?? (a + (ins.imm ?? 0)) >>> 0;
+            l.nextPC = ins.target!;
+            break;
+          case 'JALR':
+            l.value = ins.pc + 4;
+            l.nextPC = ((a + (ins.imm ?? 0)) & ~1) >>> 0;
             break;
           case 'NOP':
             break;

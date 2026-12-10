@@ -24,11 +24,13 @@ become visible only at WB. A following load reads after an older store has
 committed in that clock. There are no caches, port conflicts, memory protection,
 MMIO or external memory agents.
 
-Static sequential fetch predicts conditional branches not taken. Branches and
-JAL resolve at the EX-to-MEM boundary; direct JAL targets come from the label,
-while the `ret` pseudo reads `ra` and redirects on the following clock. A
-redirect clears both younger frontend latches, and fetch restarts the next
-clock. A branch whose next PC is sequential
+Static sequential fetch predicts conditional branches not taken. Branches,
+JAL, and JALR resolve at the EX-to-MEM boundary. Direct JAL targets come from
+the label; JALR computes `rs1 + imm`, clears bit 0, and writes `pc + 4` when it
+has a destination. Sequential fetch predicts fallthrough; a direct JAL target
+is known during fetch, while JALR waits for resolution. The `ret` pseudo uses
+`JALR x0,0(ra)` and redirects on the following clock. A redirect clears both younger frontend latches, and
+fetch restarts the next clock. A control transfer whose next PC is sequential
 needs no redirect. Squashed instructions cannot enter EX or modify state.
 
 Misaligned LW/SW cause a fatal simulator fault, including LW into x0. Older WB

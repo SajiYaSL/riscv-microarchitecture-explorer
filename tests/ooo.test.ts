@@ -67,6 +67,14 @@ describe('independent OoO execution', () => {
     const h = check(EXAMPLES['Sum 1 to 5'], {predictor});
     expect(h.at(-1)!.resolvedBranches).toBeGreaterThanOrEqual(5);
   });
+  it('recovers from an unresolved JALR target and clears bit 0', () => {
+    const h = check('ADDI x1,x0,13\nJALR x2,0(x1)\nADDI x3,x0,99\nADDI x4,x0,5');
+    const s = h.at(-1)!;
+    expect(s.registers[2]).toBe(8);
+    expect(s.registers[3]).toBe(0);
+    expect(s.registers[4]).toBe(5);
+    expect(s.mispredictions).toBe(1);
+  });
   it('conservatively orders loads and stores, including WAW memory addresses', () => {
     check('ADDI x1,x0,5\nMUL x2,x1,x1\nSW x2,0(x0)\nLW x3,0(x0)\nSW x1,0(x0)\nLW x4,0(x0)');
   });

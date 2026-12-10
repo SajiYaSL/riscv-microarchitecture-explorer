@@ -484,6 +484,12 @@ export const ASSEMBLY_REFERENCE = [
     example: 'BNE x1,x2,loop',
   },
   {instruction: 'JAL', format: 'rd, label', description: 'Jump and write the return address', example: 'JAL x1,finish'},
+  {
+    instruction: 'JALR',
+    format: 'rd, offset12(rs1)',
+    description: 'Jump to rs1 + offset with bit 0 cleared and write the return address',
+    example: 'JALR x1,0(x5)',
+  },
   {instruction: 'NOP', format: '—', description: 'No effect; still retires', example: 'NOP'},
   {
     instruction: 'LI (pseudo)',
@@ -506,7 +512,7 @@ export const ASSEMBLY_REFERENCE = [
   {
     instruction: 'RET (pseudo)',
     format: '—',
-    description: 'Return through ra using an indirect JAL',
+    description: 'Return through ra using JALR x0,0(ra)',
     example: 'RET',
   },
 ];

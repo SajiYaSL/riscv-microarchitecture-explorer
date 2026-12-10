@@ -41,7 +41,7 @@ reported as verified. Stores and fault behavior are checked, not just registers.
 
 Tests cover assembler operand validation, signed decimal/hex immediates,
 32-bit overflow, low-word multiplication, x0, word load/store behavior,
-unsigned address wrapping, labels and jumps, N+4 pipeline fill/drain, forwarding
+unsigned address wrapping, labels, direct and register-indirect jumps, N+4 pipeline fill/drain, forwarding
 priority/store data, one-clock load-use bubbles and configured EX occupancy.
 
 OoO tests cover WAR/WAW renaming, captured RAW source tags, wakeup, younger
@@ -56,6 +56,8 @@ Fault tests compare committed memory/registers, PC, retired sequence and fatal
 fault across all three implementations. Loads into x0 still fault. Older effects
 remain committed; younger effects never become architectural.
 
+JALR tests cover standard `rd, offset(rs1)` parsing, signed 12-bit bounds, link
+writes, bit-0 clearing, and recovery when its target is unknown during fetch.
 The user-supplied CPU verification program has a dedicated regression: the
 undefined `wrong_path` target is rejected, and the corrected program retires
 17 instructions with expected register values, memory[64] = 30 and final PC 76
@@ -86,7 +88,7 @@ screenshots are captured with `npm run capture:docs -- <local-preview-url>`.
 
 ## Current result
 
-- `npm test`: **121 passed**, thirteen files, including the original engine tests, editor support helpers, timeline event explanations, performance breakdown helpers, and settings migration.
+- `npm test`: **125 passed**, thirteen files, including the original engine tests, editor support helpers, timeline event explanations, performance breakdown helpers, and settings migration.
 - `npm run build`: successful strict TypeScript and static Vite build.
 - Charts are dynamically split from the initial application bundle; the token-based Performance chart chunk is **4.9 KB gzip** after removing Recharts.
 - `npm run test:browser`: **159 passed** across Chromium, Firefox, and WebKit,

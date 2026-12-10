@@ -1,5 +1,6 @@
 import {SIMULATION_LIMITS} from './limits';
-export type Op = 'ADD' | 'ADDI' | 'SUB' | 'AND' | 'OR' | 'XOR' | 'MUL' | 'LW' | 'SW' | 'BEQ' | 'BNE' | 'JAL' | 'NOP';
+export type Op =
+  'ADD' | 'ADDI' | 'SUB' | 'AND' | 'OR' | 'XOR' | 'MUL' | 'LW' | 'SW' | 'BEQ' | 'BNE' | 'JAL' | 'JALR' | 'NOP';
 export type Instruction = {
   pc: number;
   line: number;
@@ -12,7 +13,7 @@ export type Instruction = {
   target?: number;
 };
 export type Program = {instructions: Instruction[]; source: string};
-const ops = new Set(['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'MUL', 'LW', 'SW', 'BEQ', 'BNE', 'JAL', 'NOP']);
+const ops = new Set(['ADD', 'ADDI', 'SUB', 'AND', 'OR', 'XOR', 'MUL', 'LW', 'SW', 'BEQ', 'BNE', 'JAL', 'JALR', 'NOP']);
 export const REGISTER_ALIASES: Record<string, number> = {
   zero: 0,
   ra: 1,
@@ -105,7 +106,6 @@ export function assemble(source: string): Program {
     let op: Op;
     let operands: string[];
     let operandColumns: number[];
-    let indirectReturn = false;
     if (name === 'li') {
       op = 'ADDI';
       operands = [args[0]?.text ?? '', 'x0', args[1]?.text ?? ''];
@@ -119,10 +119,9 @@ export function assemble(source: string): Program {
       operands = ['x0', args[0]?.text ?? ''];
       operandColumns = [mnemonicColumn, argColumns[0] ?? mnemonicColumn];
     } else if (name === 'ret') {
-      op = 'JAL';
-      operands = ['x0', 'x1'];
+      op = 'JALR';
+      operands = ['x0', '0(x1)'];
       operandColumns = [mnemonicColumn, mnemonicColumn];
-      indirectReturn = true;
     } else if (name === 'nop') {
       op = 'NOP';
       operands = [];
@@ -147,6 +146,7 @@ export function assemble(source: string): Program {
       BEQ: 3,
       BNE: 3,
       JAL: 2,
+      JALR: 2,
       NOP: 0,
     };
     if (operands.length !== arity[op])
@@ -182,18 +182,22 @@ export function assemble(source: string): Program {
         );
     } else if (op === 'JAL') {
       ins.rd = reg(operands[0], line, operandColumns[0]);
-      if (indirectReturn) {
-        ins.rs1 = reg(operands[1], line, operandColumns[1]);
-        ins.imm = 0;
-      } else {
-        ins.target = labels.get(operands[1]);
-        if (ins.target === undefined)
-          fail(
-            line,
-            operandColumns[1],
-            `unknown jump label "${operands[1]}". Define ${operands[1]}: or use an existing label.`,
-          );
-      }
+      ins.target = labels.get(operands[1]);
+      if (ins.target === undefined)
+        fail(
+          line,
+          operandColumns[1],
+          `unknown jump label "${operands[1]}". Define ${operands[1]}: or use an existing label.`,
+        );
+    } else if (op === 'JALR') {
+      ins.rd = reg(operands[0], line, operandColumns[0]);
+      const match = /^(-?(?:0x[\da-f]+|\d+))\(([a-z0-9_]+)\)$/i.exec(operands[1]);
+      if (!match) fail(line, operandColumns[1], 'JALR operand must look like 0(x1)');
+      const base = operandColumns[1] + operands[1].indexOf(match![2]);
+      const offset = operandColumns[1] + operands[1].indexOf(match![1]);
+      ins.imm = num(match![1], line, offset);
+      ins.rs1 = reg(match![2], line, base);
+      if (ins.imm < -2048 || ins.imm > 2047) fail(line, offset, 'JALR immediate must fit signed 12 bits');
     }
     return ins;
   });

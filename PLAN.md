@@ -175,7 +175,18 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 
 ## Phase 5 - Longer-term expansion
 
-- [ ] ISA growth in stages: `JALR`, shifts, `SLT`, `LUI`/`AUIPC`, byte/half
+### M5.1 Add JALR
+
+- [x] Add standard `JALR rd, offset(rs1)` with signed 12-bit offsets, link
+      writes, and bit-0 target clearing.
+- [x] Expand `ret` to `JALR x0,0(ra)` and model unresolved targets as fetch
+      fallthrough that recovers at resolution in the OoO engine.
+- Verify: parser errors, differential execution, in-order redirect, OoO
+  misprediction recovery, editor help/completion, and docs.
+- Implementation: both engines and the interpreter implement JALR; 125 unit
+  tests and the full browser/accessibility suite pass.
+
+- [ ] ISA growth in stages: shifts, `SLT`, `LUI`/`AUIPC`, byte/half
       accesses, then a minimal trap/CSR story. Update model docs each time.
 - [ ] Move lesson content to an authorable format (JSON/MDX) with validation.
 - [ ] Add an explicit "export all my work" safety action.
@@ -204,10 +215,11 @@ Browser single spec: `npx playwright test tests/e2e/<name>.spec.ts -g "<name>"`.
 | 2026-12-09 | M1.1 lazy simulation        | done   | Simulation only on explorer/performance; verification performance-only; lifecycles in consuming views; 200 ms validation debounce; cold /learn startup with 1,024 instructions ~458 -> ~246 ms                                                                                                                  |
 | 2026-12-09 | M1.2 deep links             | done   | Hash encodes cycle/tab/instruction; load/hashchange restore with clamping; StrictMode-safe route effect; 99 unit and 114 browser tests pass                                                                                                                                                                     |
 | 2026-12-09 | M1.3 snapshot sharing       | done   | Share schema v3 adds clamped cycle/tab/instruction while decoding 2z/2r; restored shares become deep links; bounds preserved                                                                                                                                                                                    |
-| 2026-12-09 | M2.1 aliases/pseudos        | done   | ABI aliases and li/mv/j/ret/nop expand before fetch; ret uses indirect JAL through ra; source text and limits preserved; 105 unit tests                                                                                                                                                                         |
+| 2026-12-09 | M2.1 aliases/pseudos        | done   | ABI aliases and li/mv/j/ret/nop expand before fetch; ret uses an indirect return through ra; source text and limits preserved; 105 unit tests                                                                                                                                                                   |
 | 2026-12-09 | M2.2 editor intelligence    | done   | Textarea completion for mnemonics/registers/labels, hover/cursor help, label jumps, and line/column diagnostics; 111 unit and 126 browser tests pass; initial JS 100.9 KB gzip                                                                                                                                  |
 | 2026-12-10 | M3.1 timeline explanations  | done   | Stall/squash/fault cells open plain-language reasons with producer/consumer chains, lifecycle row highlights, and keyboard-accessible navigation; 116 unit and 132 browser tests pass; initial JS 102.3 KB gzip                                                                                                 |
 | 2026-12-10 | M3.2 where cycles went      | done   | Performance Lab shows mutually exclusive cycle categories, unit-busy clocks, per-instruction lifecycle latency, and pinned-run breakdown deltas; 119 unit and 138 browser tests pass; initial JS 102.9 KB gzip                                                                                                  |
 | 2026-12-10 | M3.3 lighter charts         | done   | Replaced Recharts with responsive token-based SVG charts, keyboard sampling, data tables, and SVG/PNG export; Performance chunk fell from 114.1 to 4.9 KB gzip; 119 unit and 141 browser tests pass; initial JS 102.8 KB gzip                                                                                   |
 | 2026-12-10 | M4.1 mobile reachability    | done   | Visualization follows the editor below 1180px, the KPI strip collapses behind a native Metrics disclosure below 760px, tabs stick while scrolling, and scroll padding clears the fixed bars; 119 unit and 156 browser tests pass; axe and overflow checks pass at 320, 390, and 760px; initial JS 103.0 KB gzip |
 | 2026-12-10 | M4.2 progressive disclosure | done   | Replaced Guided/Expert with a saved Explanations toggle; all tabs and split view stay available, lesson and advanced metric rows disclose progressively, and legacy preferences migrate on read; 121 unit and 159 browser tests pass; initial JS 103.1 KB gzip                                                  |
+| 2026-12-10 | M5.1 JALR                   | done   | Added standard `JALR rd, offset(rs1)` with signed 12-bit bounds, link writes, and bit-0 target clearing; `ret` expands to `JALR x0,0(ra)`; OoO predicts fallthrough and recovers at resolution; 125 unit and 159 browser tests pass; initial JS 103.2 KB gzip                                                   |

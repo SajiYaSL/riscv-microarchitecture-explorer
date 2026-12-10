@@ -71,9 +71,10 @@ protection, MMIO, caches or external agents.
 Static mode predicts conditional branches not taken. Per-PC one-bit predictors
 start not-taken; two-bit saturating counters start weakly not-taken (1), predict
 taken at 2/3, increment on taken and decrement on not-taken. JAL's direct target
-is known during fetch; the indirect `ret` form predicts fallthrough and recovers
-when `ra` resolves. Prediction compares next PCs; a branch to the sequential
-next instruction requires no recovery even if taken.
+is known during fetch. JALR and `ret` predict fallthrough and recover when
+`rs1 + imm` resolves, with bit 0 cleared. Prediction compares next PCs; a
+control transfer to the sequential next instruction requires no recovery even
+if taken.
 
 Predictors train at execution resolution, including speculative branches that
 may later be squashed. This policy is explicit: predictor state is performance

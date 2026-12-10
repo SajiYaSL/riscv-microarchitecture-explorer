@@ -18,7 +18,7 @@ measurements or fabricated benchmark results are included.
 | Squashed                  | Actual younger fetched dynamic instructions discarded during redirect/fault            |
 | ROB occupancy             | Current number of ROB entries, including dispatch backlog and completed entries        |
 | Issue queue occupancy     | ROB entries in waiting status, bounded by configured capacity                          |
-| Branches resolved         | All executed branch/JAL resolutions, including speculative resolutions                 |
+| Branches resolved         | All executed branch/JAL/JALR control resolutions, including speculative resolutions    |
 | Mispredictions            | Resolved next PC differs from predicted next PC                                        |
 | Prediction accuracy       | 1 − mispredictions / resolutions; undefined before first resolution                    |
 | Recovery clocks           | Resolution clocks on which redirect suppresses frontend progress                       |

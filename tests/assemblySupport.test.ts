@@ -30,6 +30,9 @@ describe('assembly editor support', () => {
     expect(tokenHelp('start: ADDI a0, x0, 1', 14, source)).toBe('ABI alias for x10.');
     expect(tokenHelp('start: ADDI a0, x0, 1', 18, source)).toBe('Register x0 (zero).');
     expect(tokenHelp('BNE a0, x0, start', 15, source)).toBe('Label defined on line 1.');
+    expect(tokenHelp('JALR x1,0(x5)', 1, 'JALR x1,0(x5)')).toBe(
+      'Jump to a register-relative address and write the return address.',
+    );
   });
 
   it('offers mnemonic, register, alias, and label completions', () => {
@@ -39,6 +42,7 @@ describe('assembly editor support', () => {
     expect(operands).toContain('zero');
     expect(operands).toContain('fp');
     expect(completionCandidates('target: NOP\nJ ', 1, 2).map(item => item.text)).toContain('target');
+    expect(completionCandidates('JAL', 0, 3).map(item => item.text)).toEqual(['JAL', 'JALR']);
   });
 
   it('converts between text offsets and line/column positions', () => {

@@ -117,7 +117,7 @@ export const unitFor = (ins: Instruction): Unit =>
     ? 'MUL'
     : ins.op === 'LW' || ins.op === 'SW'
       ? 'MEM'
-      : ['BEQ', 'BNE', 'JAL'].includes(ins.op)
+      : ['BEQ', 'BNE', 'JAL', 'JALR'].includes(ins.op)
         ? 'BR'
         : 'ALU';
 export const isMemory = (e: ROBEntry) => e.unit === 'MEM';
@@ -296,7 +296,11 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
         break;
       case 'JAL':
         e.value = ins.pc + 4;
-        e.nextPC = ins.target ?? (a + (ins.imm ?? 0)) >>> 0;
+        e.nextPC = ins.target!;
+        break;
+      case 'JALR':
+        e.value = ins.pc + 4;
+        e.nextPC = ((a + (ins.imm ?? 0)) & ~1) >>> 0;
         break;
       case 'NOP':
         break;
@@ -314,9 +318,10 @@ export function stepOoo(program: Program, old: OooSnapshot, config: CPUConfig = 
           : `I${e.id + 1} completes; wake consumers of ${e.dst === undefined ? 'no destination' : `p${e.dst}`}`,
     );
     if (e.unit === 'BR') {
-      const taken = ins.op === 'JAL' || (ins.op === 'BEQ' ? a === b : a !== b);
+      const unconditional = ins.op === 'JAL' || ins.op === 'JALR';
+      const taken = unconditional || (ins.op === 'BEQ' ? a === b : a !== b);
       s.resolvedBranches++;
-      if (ins.op !== 'JAL') {
+      if (!unconditional) {
         const before = s.predictorTable[ins.pc] ?? (config.predictor === 'two-bit' ? 1 : 0);
         s.predictorTable[ins.pc] =
           config.predictor === 'two-bit' ? Math.max(0, Math.min(3, before + (taken ? 1 : -1))) : Number(taken);

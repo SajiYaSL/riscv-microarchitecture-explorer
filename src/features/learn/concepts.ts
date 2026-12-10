@@ -33,7 +33,7 @@ export const concepts = [
   ],
   [
     'Branch prediction',
-    'Static mode predicts conditional branches not taken. A one-bit predictor remembers the last resolved outcome; a two-bit saturating counter changes direction after sustained opposing outcomes. JAL targets are known at fetch.',
+    'Static mode predicts conditional branches not taken. A one-bit predictor remembers the last resolved outcome; a two-bit saturating counter changes direction after sustained opposing outcomes. JAL targets are known at fetch; JALR and ret predict fallthrough until their register target resolves.',
   ],
   [
     'Pipeline flushing',

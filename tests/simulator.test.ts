@@ -68,7 +68,7 @@ describe('assembler and ISA oracle', () => {
   });
   it('expands pseudos without changing dynamic instruction text', () => {
     const p = assemble('li a0, 7\nmv ra, a0\nadd sp, ra, zero\nsw sp, 0(sp)\nlw t0, 0(sp)\nj done\nnop\ndone: ret');
-    expect(p.instructions.map(ins => ins.op)).toEqual(['ADDI', 'ADD', 'ADD', 'SW', 'LW', 'JAL', 'NOP', 'JAL']);
+    expect(p.instructions.map(ins => ins.op)).toEqual(['ADDI', 'ADD', 'ADD', 'SW', 'LW', 'JAL', 'NOP', 'JALR']);
     expect(p.instructions[0]).toMatchObject({op: 'ADDI', rd: 10, rs1: 0, imm: 7, text: 'li a0, 7'});
     expect(p.instructions[1]).toMatchObject({op: 'ADD', rd: 1, rs1: 10, rs2: 0, text: 'mv ra, a0'});
     expect(p.instructions[2]).toMatchObject({op: 'ADD', rd: 2, rs1: 1, rs2: 0});
@@ -76,7 +76,19 @@ describe('assembler and ISA oracle', () => {
     expect(p.instructions[4]).toMatchObject({op: 'LW', rd: 5, rs1: 2, imm: 0});
     expect(p.instructions[5]).toMatchObject({op: 'JAL', rd: 0, target: 28});
     expect(p.instructions[6]).toMatchObject({op: 'NOP', text: 'nop'});
-    expect(p.instructions[7]).toMatchObject({op: 'JAL', rd: 0, rs1: 1, imm: 0, text: 'ret'});
+    expect(p.instructions[7]).toMatchObject({op: 'JALR', rd: 0, rs1: 1, imm: 0, text: 'ret'});
+  });
+  it('executes JALR links and clears bit 0 of the target', () => {
+    const t = executeProgram(assemble('ADDI x1,x0,13\nJALR x2,0(x1)\nADDI x3,x0,99\nADDI x4,x0,5'));
+    expect(t.registers[2]).toBe(8);
+    expect(t.registers[3]).toBe(0);
+    expect(t.registers[4]).toBe(5);
+  });
+  it('parses JALR operands and rejects invalid forms', () => {
+    expect(assemble('JALR ra,-4(sp)').instructions[0]).toMatchObject({op: 'JALR', rd: 1, rs1: 2, imm: -4});
+    expect(() => assemble('JALR x1,2048(x2)')).toThrow(/JALR immediate/);
+    expect(() => assemble('JALR x1,x2')).toThrow(/JALR operand/);
+    expect(() => assemble('JALR x1,0(x32)')).toThrow(/invalid register/);
   });
   it('executes a pseudo call and return', () => {
     const t = executeProgram(
